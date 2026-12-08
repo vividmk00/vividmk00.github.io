@@ -1,0 +1,21 @@
+/* /browse/ 전체 상품 목록 (2026-12-08) */
+h1 span{font-size:.5em;color:#C0A469;letter-spacing:.08em;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}
+.lead{color:#3A4A40;font-size:13px;margin:0 0 14px}
+.gnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;padding:0 0 16px;border-bottom:1px solid #E2D9C6}
+.gnav a{font-size:11px;letter-spacing:.04em;color:#0B4A3A;border:1px solid #E2D9C6;background:#FFFCF4;padding:7px 11px;white-space:nowrap}
+.gnav a:hover{border-color:#C0A469}
+.geh{font-family:Georgia,serif;font-size:12px;letter-spacing:.16em;color:#C0A469;text-transform:uppercase;margin:18px 0 6px}
+.plist{list-style:none;margin:0;padding:0;columns:1;column-gap:30px}
+@media(min-width:680px){.plist{columns:2}}
+@media(min-width:1000px){.plist{columns:3}}
+.plist li{break-inside:avoid;-webkit-column-break-inside:avoid;border-bottom:1px solid #EFE7D6;padding:0}
+.plist a{display:block;padding:7px 0;font-size:12.5px;line-height:1.45;color:#12271F}
+.plist a:hover{color:#0B4A3A}
+.plist .pno{color:#8B9185;font-size:11px;letter-spacing:.02em;white-space:nowrap}
+.plist .pmeta{display:block;font-size:10px;letter-spacing:.06em;color:#A9A28F;text-transform:uppercase;margin-top:1px}
+.pager{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:26px 0 6px;padding-top:18px;border-top:1px solid #E2D9C6;font-size:11.5px}
+.pager a,.pager b{min-width:30px;text-align:center;padding:7px 9px;border:1px solid #E2D9C6;background:#FFFCF4;color:#0B4A3A;letter-spacing:.02em}
+.pager b{background:#0B4A3A;color:#F7F2E7;border-color:#0B4A3A;font-weight:500}
+.pager .pv{letter-spacing:.06em}
+.pager .all{margin-left:auto;color:#8B9185;border:0;background:none;padding:7px 0}
+footer .fk{color:#0B4A3A;border-bottom:1px solid #E2D9C6}
