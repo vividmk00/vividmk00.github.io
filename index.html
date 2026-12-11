@@ -262,9 +262,14 @@ a{color:inherit;text-decoration:none}
 .card .thumb-count{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:3px;font-size:9px;color:#fff;
   background:rgba(0,0,0,.42);padding:5px 8px;border-radius:0;letter-spacing:.04em}
 .card .thumb-count svg{width:8px;height:8px}
-.card .heart{position:absolute;top:6px;right:6px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;
-  background:rgba(255,255,255,.86);color:#8a8a8a;z-index:2}
-.card .heart svg{width:15px;height:15px;stroke-width:1.4}
+/* 2026-12-11 개선 #7: 찜 하트 터치 영역 30×30 → 44×44px.
+   보이는 동그라미(30px)는 그대로 두고 누르는 면만 넓힌다 — 하트 둘레를 눌러도 상품이 열리지 않는다. */
+.card .heart{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;
+  background:none;color:#8a8a8a;z-index:2;-webkit-tap-highlight-color:transparent}
+/* 히트박스는 네모 44×44 그대로 둔다(둥근 테두리 밖 모서리도 눌리게) */
+.card .heart::before{content:"";position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;
+  background:rgba(255,255,255,.86);z-index:-1}
+.card .heart svg{width:15px;height:15px;stroke-width:1.4;position:relative;z-index:1}
 .card .heart.on{color:#b4574e}
 /* 2026-12-04 개선 #1: 신상(NEW) 배지 — 카드 좌상단, 브랜드 배지(좌하단)·사진 수(우하단)·하트(우상단)와 겹치지 않는다 */
 .card .new-badge{position:absolute;top:6px;left:6px;z-index:2;display:inline-block;font-size:7.5px;letter-spacing:.14em;
@@ -908,7 +913,8 @@ body{background:var(--bg);color:var(--ink)}
 .card .thumb{background:#EDE5D4;box-shadow:inset 0 0 0 1px rgba(226,217,198,.95)}
 .card .brand-badge{background:rgba(11,74,58,.9);color:#F7F2E7;letter-spacing:.2em}
 .card .thumb-count{background:rgba(11,74,58,.62);color:#F7F2E7}
-.card .heart{background:rgba(255,252,244,.9);color:#7E8A80}
+.card .heart{color:#7E8A80}
+.card .heart::before{background:rgba(255,252,244,.9)}
 .card .heart.on{color:#A2574C}
 .card .new-badge{background:var(--accent);color:#F7F2E7}
 .card .p-name{color:var(--ink);font-weight:300;letter-spacing:.005em}
@@ -969,6 +975,59 @@ footer .f-kakao{background:var(--gold);color:#12271F}
 .toast{background:rgba(11,58,48,.95);color:#F7F2E7}
 .lb{background:rgba(8,26,21,.94)}
 
+</style>
+<style id="velvet-1211">
+/* =====================================================================
+   2026-12-11 개선안 7가지 — 벨벳 아카이브(크림·딥에메랄드·골드) 톤.
+   1번 비비드의 같은 개선(3ea7b7468·16711d562·fab775dec)을 3번 사이트 색으로 옮겼다.
+   ===================================================================== */
+.d-nav[hidden]{display:none}
+.season .chip.hide{display:none}
+/* 개선 #4: 🎁 12/25 홀리데이 10% 할인 모아보기 칩 (가방·신발) */
+.chip.holiday-chip{background:var(--paper);border-color:rgba(192,164,105,.58);color:#3A4A40}
+.chip.holiday-chip .gift{font-size:11px;margin-right:5px;line-height:1}
+.chip.holiday-chip .hn{margin-left:7px;padding-left:7px;border-left:1px solid rgba(192,164,105,.44);font-size:9.5px;letter-spacing:.04em;color:#8E7B52}
+.chip.holiday-chip .hn b{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.chip.holiday-chip.active{background:var(--accent);border-color:var(--accent);color:#F7F2E7;font-weight:500}
+.chip.holiday-chip.active .hn{border-left-color:rgba(247,242,231,.34);color:rgba(247,242,231,.82)}
+.chip.holiday-chip.active .hn b{color:var(--gold)}
+/* 개선 #5: 상세 DETAIL 헤더 아래 가로 미니 썸네일 바 */
+.d-thumbs{display:flex;gap:6px;overflow-x:auto;padding:0 20px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.d-thumbs::-webkit-scrollbar{display:none}
+.d-thumb{position:relative;flex:0 0 auto;width:56px;height:56px;padding:0;border:1px solid var(--line);background:#EDE5D4;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.d-thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.72;transition:opacity .2s}
+.d-thumb .d-thumb-n{position:absolute;right:2px;bottom:2px;min-width:14px;padding:1px 3px;background:rgba(255,252,244,.9);color:#3A4A40;font:500 8.5px/1.35 system-ui,sans-serif;letter-spacing:.02em;text-align:center;font-variant-numeric:tabular-nums}
+.d-thumb.on{border-color:var(--gold);box-shadow:0 0 0 1px rgba(192,164,105,.55)}
+.d-thumb.on img{opacity:1}
+.d-thumb.on .d-thumb-n{background:var(--accent);color:#F7F2E7;font-weight:700}
+@media(min-width:900px){
+  .d-thumbs{grid-column:1/-1;padding-left:0;padding-right:0;gap:8px}
+  .d-thumb{width:64px;height:64px}
+}
+/* 개선 #3: 같은 브랜드 '다른 품목' 한 줄 */
+.d-xcat{padding:26px 0 6px;border-top:1px solid var(--line);margin-top:26px}
+.d-xcat[hidden]{display:none}
+.d-xcat .d-rel-head{padding-bottom:12px}
+.d-xcat-row{display:flex;gap:10px;overflow-x:auto;padding:0 20px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.d-xcat-row::-webkit-scrollbar{display:none}
+.xc-card{flex:0 0 30.5%;max-width:160px;text-align:left;padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.xc-card .ph{position:relative;aspect-ratio:3/4;overflow:hidden;background:#EDE5D4}
+.xc-card .ph img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.xc-card .ph img.loaded{opacity:1}
+.xc-card .nm{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:10.5px;letter-spacing:.02em;margin:8px 0 2px;color:var(--ink);font-weight:300}
+.xc-card .nm .cnt{font-size:9px;letter-spacing:.06em;color:var(--gold);font-variant-numeric:tabular-nums}
+.xc-card .no{font-size:8.5px;letter-spacing:.1em;color:#a8a8a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:900px){
+  .d-xcat{grid-column:1/-1;margin-top:40px}
+  .d-xcat .d-rel-head{padding-left:0;padding-right:0}
+  .d-xcat-row{padding:0;gap:16px}
+  .xc-card{flex:0 0 calc((100% - 96px)/7);max-width:none}
+}
+/* 개선 #7: 찜을 담은 직후 토스트에 '찜 목록 보기 →' 바로가기 */
+.toast.act{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;white-space:nowrap;max-width:calc(100vw - 20px)}
+.toast .t-msg{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast .t-act{flex:none;pointer-events:auto;color:var(--gold);font-size:11px;letter-spacing:.04em;padding:9px 6px;border-left:1px solid rgba(192,164,105,.44);margin-left:2px;-webkit-tap-highlight-color:transparent}
+.toast .t-act:active{opacity:.66}
 </style>
 </head>
 <body>
@@ -1081,7 +1140,9 @@ footer .f-kakao{background:var(--gold);color:#12271F}
       <nav class="tabs subtabs hide" id="subTabs" aria-label="세부 품목"></nav>
       <nav class="season hide" id="seasonBar" aria-label="시즌 모아보기">
         <button type="button" class="chip season-chip" id="winterChip" aria-pressed="false"><span class="snow" aria-hidden="true">❄️</span>겨울 모아보기<span class="n" id="winterN"></span></button>
+        <button type="button" class="chip season-chip holiday-chip" id="holidayChip" aria-pressed="false" aria-label="12월 25일까지 가방·신발 10% 할인 상품 모아보기"><span class="gift" aria-hidden="true">🎁</span>12/25 홀리데이 10% 할인<span class="hn">가방·신발 <b id="holidayN"></b></span></button>
         <span class="season-hint hide" id="winterHint">다시 누르면 전체 상품</span>
+        <span class="season-hint hide" id="holidayHint">다시 누르면 전체 상품</span>
       </nav>
       <div class="brands hide" id="brands" aria-label="브랜드"></div>
       <div class="brands sfilters hide" id="searchFilters" aria-label="검색 필터"></div>
@@ -1215,7 +1276,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
   var GAL_MAX = 3;
   var META = null, CATS = {}, GRP = {};
   var state = {group:'전체', cat:null, brand:null, queue:null, q:'', mode:'feed', page:0, items:[], busy:false, done:false, sort:'new',
-               sGroup:null, sBrand:null, gen:0, winter:false};   /* winter: ❄️ 겨울 모아보기 (2026-12-10 개선 #3) */
+               sGroup:null, sBrand:null, gen:0, winter:false, holiday:false};   /* winter: ❄️ 겨울 모아보기 (2026-12-10) · holiday: 🎁 12/25 홀리데이 할인 (2026-12-11) */
   /* 지갑·모자·스카프·벨트·시계·주얼리는 브랜드가 아니라 품목이므로 '전체' 브랜드 칩 집계에서 뺀다 */
   var ITEMTYPE = {wallet:1, hat:1, scarf:1, belt:1, jewelry:1, watch:1};
 
@@ -1755,6 +1816,8 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     return base + '?imageView2/2/w/' + w + '/format/' + fmt + '/q/' + q + hash;
   }
   function thumb(u){ return imgQ(u, 500, 'webp', 80); }
+  /* 2026-12-11 개선 #5: 상세 미니 썸네일(56×56)용 작은 사진 */
+  function mini(u){ return imgQ(u, 160, 'webp', 72); }
   /* 2026-12-04 지은님 고정: 겉표지(카드 썸네일·상세 상단 1장·OG)는 cv(겉표지 전용 사진)를 쓴다.
      cv 가 없으면 예전처럼 1번 사진(m[0])을 쓴다. DETAIL 은 m 전체를 원 사이트 순서 그대로 그린다. */
   function covOf(p){
@@ -1821,7 +1884,11 @@ footer .f-kakao{background:var(--gold);color:#12271F}
   function toggleWish(p){
     var i = wishIdx(p.i);
     if(i >= 0){ wish.splice(i,1); showToast('찜에서 뺐습니다'); }
-    else { wish.unshift({i:p.i, n:p.n, b:p.b, c:p.c, x:p.x, d:p.d, s:p.s, z:p.z, k:p.k, t:p.t || 0, m:(p.m||[]).slice(0,12)}); showToast('찜한 상품에 담았습니다'); }
+    else {
+      wish.unshift({i:p.i, n:p.n, b:p.b, c:p.c, x:p.x, d:p.d, s:p.s, z:p.z, k:p.k, t:p.t || 0, m:(p.m||[]).slice(0,12)});
+      /* 2026-12-11 개선 #7: 담은 뒤 바로 찜 목록으로 갈 수 있게 토스트에 바로가기를 붙인다 */
+      showToast('찜한 상품에 담았습니다', '찜 목록 보기 →', function(){ goWish(); });
+    }
     saveWish();
     syncHearts();
     if(state.mode === 'wish') renderWishList();
@@ -1950,6 +2017,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     .then(function(m){
     DATA_V = m.updated || String(Date.now());
     META = m;
+    loadNX();   /* 2026-12-11 개선 #1: 상세 이전/다음 순번 색인(3KB) — 목록과 함께 미리 받아 둔다 */
     m.categories.forEach(function(c){ CATS[c.slug] = c; });
     m.groups.forEach(function(g){ GRP[g.key] = g; });
     renderDrawer();
@@ -2521,7 +2589,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
   function runSearchInline(q, keepFilters){
     q = String(q || '').trim();
     state.mode = 'search'; state.q = q;
-    state.winter = false;
+    state.winter = false; state.holiday = false;
     if(!keepFilters){ state.sGroup = null; state.sBrand = null; state.cat = null; state.brand = null; state.group = '전체'; }
     state.queue = null;
     renderRecent();
@@ -2635,7 +2703,9 @@ footer .f-kakao{background:var(--gold);color:#12271F}
   function openFromSearch(slug, id, chunk, push){
     fetchJSON('data/c/' + slug + '-' + chunk + '.json').then(function(list){
       lastChunkList = list;
-      for(var i=0;i<list.length;i++){ if(list[i].i === id) return openProduct(list[i], push !== false); }
+      regChunk('c', slug, chunk, list);
+      var pref = (slug && CATS[slug]) ? {kind:'c', key:slug} : null;
+      for(var i=0;i<list.length;i++){ if(list[i].i === id) return openProduct(list[i], push !== false, pref); }
     }).catch(function(){});
   }
 
@@ -2653,7 +2723,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     if(!ids.length){ showToast('공유된 찜 목록이 비어 있습니다'); return; }
     closeDrawer(); closeSearch();
     state.mode = 'shared'; state.q = ''; state.group = '전체';
-    state.winter = false;
+    state.winter = false; state.holiday = false;
     state.cat = null; state.brand = null; state.queue = null;
     state.sGroup = null; state.sBrand = null;
     state.items = []; state.done = true; state.page = 0;
@@ -2913,12 +2983,14 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     if(!slug || k == null) return Promise.resolve(false);
     return fetchJSON('data/c/' + slug + '-' + k + '.json').then(function(list){
       lastChunkList = list;
+      regChunk('c', slug, k, list);
+      var pref = CATS[slug] ? {kind:'c', key:slug} : null;
       for(var i=0;i<list.length;i++){
-        if(list[i].i === id){ if(isDeleted(list[i])) return false; openProduct(list[i], false); return true; }
+        if(list[i].i === id){ if(isDeleted(list[i])) return false; openProduct(list[i], false, pref); return true; }
       }
       if(code){
         for(var j=0;j<list.length;j++){
-          if(String(list[j].d || '').trim() === code){ if(isDeleted(list[j])) return false; openProduct(list[j], false); return true; }
+          if(String(list[j].d || '').trim() === code){ if(isDeleted(list[j])) return false; openProduct(list[j], false, pref); return true; }
         }
       }
       return false;
@@ -3030,7 +3102,10 @@ footer .f-kakao{background:var(--gold);color:#12271F}
   function firstChunk(){
     if(!firstChunkP){
       /* 실패하면 비워 둔어 [다시 시도]·새로고침에서 다시 받을 수 있게 한다 */
-      firstChunkP = fetchJSON('data/n/all-0.json').catch(function(e){ firstChunkP = null; throw e; });
+      firstChunkP = fetchJSON('data/n/all-0.json').then(function(list){
+        regChunk('n', 'all', 0, list);
+        return list;
+      }).catch(function(e){ firstChunkP = null; throw e; });
     }
     return firstChunkP;
   }
@@ -3352,21 +3427,72 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     return winterP;
   }
   function isWinterItem(p){ return !!(winterSet && p && winterSet[String(p.i)]); }
+  /* ---------------- 2026-12-11 개선 #4: 🎁 12/25 홀리데이 10% 할인 모아보기 (가방 · 신발) ----------------
+     1번 비비드와 같은 기간(한국 시간 2026-12-25 23:59:59)까지만 칩을 보여 주고, 12/26 부터는
+     자동으로 숨긴다. 누르면 가방·신발 상품만 모아 최신순으로 보여 주고, N 은 그때 실제
+     가방+신발 개수를 센 값이다(색인을 받기 전에는 meta.json 의 그룹 개수). */
+  var HOLIDAY_END = new Date('2026-12-25T23:59:59+09:00').getTime();
+  var HOLIDAY_LABEL = '🎁 12/25 홀리데이 10% 할인';
+  var holidaySet = null, holidayCount = 0, holidayP = null;
+  function holidayOpen(){ return Date.now() <= HOLIDAY_END; }
+  function holidayMetaCount(){
+    var b = groupOf('가방'), s = groupOf('신발');
+    return ((b && b.count) || 0) + ((s && s.count) || 0);
+  }
+  function holidayShownCount(){ return holidayCount || holidayMetaCount(); }
+  /* 가방·신발 상품 id 목록을 한 번만 만든다(검색 색인을 이미 받았으면 다시 받지 않는다) */
+  function holidayBuild(){
+    if(holidayP) return holidayP;
+    holidayP = loadSearchIndex().then(function(arr){
+      var set = {}, n = 0;
+      for(var i=0;i<arr.length;i++){
+        var e = arr[i], c = CATS[e.x];
+        if(!c || (c.group !== 'bag' && c.group !== 'shoes')) continue;
+        var code = String(e.d || '').trim();
+        if(code && DEL[code]) continue;
+        var id = String(e.i || '');
+        if(id && !set[id]){ set[id] = 1; n++; }
+      }
+      holidaySet = set; holidayCount = n;
+      return set;
+    }).catch(function(){
+      holidayP = null;
+      return {};
+    });
+    return holidayP;
+  }
+  function isHolidayItem(p){ return !!(holidaySet && p && holidaySet[String(p.i)]); }
+  /* 겨울·홀리데이는 같은 목록 필터 틀을 함께 쓴다(둘 중 하나만 켜진다) */
+  function seasonOn(){ return !!(state.winter || state.holiday); }
+  function seasonItemSet(){ return state.holiday ? holidaySet : winterSet; }
+  function seasonHit(p){ return state.holiday ? isHolidayItem(p) : isWinterItem(p); }
   /* 칩 줄: 목록 계열 화면에서만 보이고, 켜져 있으면 칩이 검게 칠해진다(다시 누르면 해제) */
   function renderSeason(){
-    var bar = el('seasonBar'), chip = el('winterChip');
+    var bar = el('seasonBar'), chip = el('winterChip'), hchip = el('holidayChip');
     if(!bar || !chip) return;
     if(state.mode === 'search' || state.mode === 'wish' || state.mode === 'shared'){
       bar.classList.add('hide');
       return;
     }
     bar.classList.remove('hide');
+    /* 12/26 부터는 홀리데이 칩을 그리지 않는다 */
+    if(hchip){
+      if(holidayOpen()) hchip.classList.remove('hide'); else hchip.classList.add('hide');
+    }
     if(state.winter) chip.classList.add('active'); else chip.classList.remove('active');
     chip.setAttribute('aria-pressed', state.winter ? 'true' : 'false');
     var n = el('winterN');
     if(n) n.textContent = winterCount ? winterCount.toLocaleString('en-US') : '';
     var hint = el('winterHint');
     if(hint){ if(state.winter) hint.classList.remove('hide'); else hint.classList.add('hide'); }
+    if(hchip){
+      if(state.holiday) hchip.classList.add('active'); else hchip.classList.remove('active');
+      hchip.setAttribute('aria-pressed', state.holiday ? 'true' : 'false');
+      var hn = el('holidayN');
+      if(hn) hn.textContent = holidayShownCount().toLocaleString('en-US');
+    }
+    var hhint = el('holidayHint');
+    if(hhint){ if(state.holiday) hhint.classList.remove('hide'); else hhint.classList.add('hide'); }
     paintFadeStrip(bar);
   }
   function winterHead(){
@@ -3378,10 +3504,11 @@ footer .f-kakao{background:var(--gold);color:#12271F}
   function setWinter(on){
     if(!META) return;
     if(!on){
-      state.winter = false;
+      state.winter = false; state.holiday = false;
       selectGroup('전체');
       return;
     }
+    state.holiday = false;
     state.winter = true;
     state.mode = 'feed'; state.group = '전체'; state.cat = null; state.brand = null;
     state.q = ''; state.sGroup = null; state.sBrand = null; state.queue = null;
@@ -3404,16 +3531,54 @@ footer .f-kakao{background:var(--gold);color:#12271F}
       reset(); updateLine(); loadNext(); loadMoreFill();
     });
   }
-  /* 전체 피드(data/n/all-*.json)를 최신순으로 읽으며 겨울 상품만 남긴다.
-     한 조각에 겨울 상품이 적을 수 있어, 카드 60장이 찰 때까지 이어 읽는다. */
-  function loadNextWinter(){
-    if(!META || state.busy || state.done || !winterSet) return;
+  /* ---------------- 2026-12-11 개선 #4: 🎁 홀리데이 할인 칩 켜고 끄기 ----------------
+     켜면 대분류·브랜드·검색을 모두 풀고 전체 목록 위에서 가방·신발 상품만 모은다.
+     목록 읽기는 겨울 모아보기와 같은 틀(loadNextSeason)을 쓴다. */
+  function holidayHead(){
+    if(!META) return;
+    el('catName').textContent = HOLIDAY_LABEL;
+    setCatCount(holidayShownCount() || 0);
+  }
+  function setHoliday(on){
+    if(!META || !holidayOpen()) return;
+    if(!on){
+      state.holiday = false;
+      selectGroup('전체');
+      return;
+    }
+    state.winter = false;
+    state.holiday = true;
+    state.mode = 'feed'; state.group = '전체'; state.cat = null; state.brand = null;
+    state.q = ''; state.sGroup = null; state.sBrand = null; state.queue = null;
+    clearSearchHash(); clearSearchInput();
+    if(isInput){ isInput.value = ''; isSync(); }
+    renderTabs(); renderCatMenu(); renderBrands(); renderSeason();
+    holidayHead();
+    pushCatHash('replace');
+    if(holidaySet){
+      reset(); updateLine(); loadNext(); loadMoreFill();
+      return;
+    }
+    reset();
+    grid.innerHTML = '<div class="empty"><div class="big">🎁</div><p>가방·신발 할인 상품을 모으고 있습니다…<br>잠시만 기다려 주세요.</p></div>';
+    sentinel.style.display = 'none';
+    updateLine();
+    holidayBuild().then(function(){
+      if(!state.holiday) return;
+      holidayHead(); renderSeason();
+      reset(); updateLine(); loadNext(); loadMoreFill();
+    });
+  }
+  /* 겨울·홀리데이 공통: 전체 피드(data/n/all-*.json)를 최신순으로 읽으며 고른 상품만 남긴다.
+     한 조각에 해당 상품이 적을 수 있어, 카드 60장이 찰 때까지 이어 읽는다. */
+  function loadNextSeason(){
+    if(!META || state.busy || state.done || !seasonItemSet()) return;
     var total = (META.feed && META.feed.all) || 0;
     if(!total){ state.done = true; sentinel.style.display = 'none'; return; }
     state.busy = true;
     var reqMode = state.mode, reqGen = state.gen || 0, fails = 0;
     (function step(){
-      if(state.mode !== reqMode || (state.gen || 0) !== reqGen || !state.winter){ state.busy = false; return; }
+      if(state.mode !== reqMode || (state.gen || 0) !== reqGen || !seasonOn()){ state.busy = false; return; }
       if(state.page >= total){
         state.done = true; state.busy = false; sentinel.style.display = 'none';
         if(!state.items.length) feedFail();
@@ -3421,9 +3586,9 @@ footer .f-kakao{background:var(--gold);color:#12271F}
       }
       var idx = state.sort === 'old' ? (total - 1 - state.page) : state.page;
       fetchJSON('data/n/all-' + idx + '.json').then(function(list){
-        if(state.mode !== reqMode || (state.gen || 0) !== reqGen || !state.winter){ state.busy = false; return; }
+        if(state.mode !== reqMode || (state.gen || 0) !== reqGen || !seasonOn()){ state.busy = false; return; }
         state.page++;
-        var add = keepLive(list).filter(isWinterItem);
+        var add = keepLive(list).filter(seasonHit);
         if(state.sort === 'old') add = add.slice().reverse();
         if(add.length) appendCards(add);
         if(state.items.length >= 60 || state.page >= total){
@@ -3438,7 +3603,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
         }
         step();
       }).catch(function(){
-        if(state.mode !== reqMode || (state.gen || 0) !== reqGen || !state.winter){ state.busy = false; return; }
+        if(state.mode !== reqMode || (state.gen || 0) !== reqGen || !seasonOn()){ state.busy = false; return; }
         state.page++;
         fails++;
         if(state.page >= total || fails >= 4){
@@ -3455,7 +3620,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     renderFilterBar();
     renderWalletHint();
     renderSeason();
-    if(state.winter && state.mode === 'feed'){ brandsEl.classList.add('hide'); brandsEl.innerHTML = ''; return; }
+    if(seasonOn() && state.mode === 'feed'){ brandsEl.classList.add('hide'); brandsEl.innerHTML = ''; return; }
     if(state.mode === 'search'){ renderSearchBrands(); return; }
     if(state.mode === 'wish' || state.mode === 'shared'){ brandsEl.classList.add('hide'); brandsEl.innerHTML = ''; return; }
     var chips = brandChips();
@@ -3541,7 +3706,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     }
     clearSearchHash(); clearSearchInput();
     state.sGroup = null; state.sBrand = null;
-    state.winter = false;
+    state.winter = false; state.holiday = false;
     state.brand = label || null;
     state.cat = null;
     state.q = '';
@@ -3600,7 +3765,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     }
     clearSearchHash(); clearSearchInput();
     state.sGroup = null; state.sBrand = null;
-    state.winter = false;
+    state.winter = false; state.holiday = false;
     state.group = label; state.cat = cat || null; state.q = '';
     state.brand = (cat && CATS[cat]) ? CATS[cat].label : null;
     state.queue = null;
@@ -3634,7 +3799,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
   function selectCat(slug){
     clearSearchHash(); clearSearchInput();
     state.sGroup = null; state.sBrand = null;
-    state.winter = false;
+    state.winter = false; state.holiday = false;
     state.cat = slug || null;
     state.brand = (slug && CATS[slug]) ? CATS[slug].label : null;
     state.queue = null;
@@ -3673,8 +3838,10 @@ footer .f-kakao{background:var(--gold);color:#12271F}
   var seasonBarEl = el('seasonBar');
   if(seasonBarEl){
     seasonBarEl.addEventListener('click', function(e){
-      var b = e.target.closest('#winterChip'); if(!b) return;
-      setWinter(!state.winter);
+      var b = e.target.closest('#winterChip');
+      if(b){ setWinter(!state.winter); return; }
+      var hb = e.target.closest('#holidayChip');
+      if(hb){ setHoliday(!state.holiday); return; }
     });
     initFadeStrip(seasonBarEl);
   }
@@ -3748,7 +3915,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     box.className = 'search-note';
   }
   function updateHomeSections(){
-    var showHome = (state.mode === 'feed' && state.group === '전체' && !state.cat && !state.brand && !state.winter);
+    var showHome = (state.mode === 'feed' && state.group === '전체' && !state.cat && !state.brand && !seasonOn());
     var hero = document.querySelector('.hero');
     var notice = document.querySelector('.notice');
     var today = el('todaySec');
@@ -3759,6 +3926,11 @@ footer .f-kakao{background:var(--gold);color:#12271F}
   function updateLineRaw(){
     updateHomeSections();
     if(linkCopyBtn) linkCopyBtn.hidden = (state.mode === 'wish' || state.mode === 'shared');
+    if(state.holiday && state.mode === 'feed'){
+      resultText.innerHTML = '<b>🎁 12/25 홀리데이 10% 할인</b> · 가방·신발';
+      countText.textContent = feedShownText();
+      return;
+    }
     if(state.winter && state.mode === 'feed'){
       resultText.innerHTML = '<b>❄️ 겨울 모아보기</b>';
       countText.textContent = feedShownText();
@@ -3964,7 +4136,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
   function loadNext(){
     if(!META || state.busy || state.done) return;
     if(state.mode === 'search' || state.mode === 'wish' || state.mode === 'shared') return;
-    if(state.winter && state.mode === 'feed'){ loadNextWinter(); return; }
+    if(seasonOn() && state.mode === 'feed'){ loadNextSeason(); return; }
     if(state.mode === 'acc'){ loadNextAcc(); return; }
     var total = chunkCount();
     var idx = state.sort === 'old' ? (total - 1 - state.page) : state.page;
@@ -3984,6 +4156,10 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     req.then(function(list){
       /* 그사이 검색·찜·공유 목록이나 다른 대분류로 넘어갔으면 늦게 온 목록을 화면에 붙이지 않는다 */
       if(state.mode !== reqMode || (state.gen || 0) !== reqGen){ state.busy = false; return; }
+      /* 2026-12-11 개선 #1: 이 청크의 상품 자리를 적어 둔다 — 상세 이전/다음이 화면 목록과
+         상관없이 그 상품의 카테고리 전체 순번을 바로 계산할 수 있게 (거르기 전 원본 기준) */
+      if(reqMode === 'feed' && !state.cat && !state.brand && !seasonOn()) regChunk('n', groupOf(state.group).key, idx, list);
+      else if(reqMode === 'cat' && state.cat) regChunk('c', state.cat, idx, list);
       /* 브랜드 칩(시계·주얼리 / 지갑·잡화)은 품목 청크를 읽어 그 브랜드만 남긴다 */
       var ent = (reqMode === 'brand' && state.queue) ? state.queue[idx] : null;
       if(ent && ent.f && ent.f.length){
@@ -4156,7 +4332,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
   function showWish(){
     clearSearchHash(); clearSearchInput();
     state.sGroup = null; state.sBrand = null;
-    state.winter = false;
+    state.winter = false; state.holiday = false;
     state.mode = 'wish'; state.q = ''; state.items = wishShown(); state.done = true;
     renderRecent();
     state.brand = null; state.cat = null; state.queue = null;
@@ -4255,16 +4431,18 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     }
     grid.innerHTML = list.map(function(p,i){ return cardHTML(p, i); }).join('');
   }
-  el('wishBtn').addEventListener('click', function(){
+  /* 찜 목록으로 이동 — 상단 하트 버튼과 찜 담은 뒤 토스트의 '찜 목록 보기'가 같은 길을 쓴다 (2026-12-11 개선 #7) */
+  function goWish(){
     closeDrawer(); closeSearch();
     showWish();
     scrollCatalogIntoView();
-  });
+  }
+  el('wishBtn').addEventListener('click', goWish);
   function showHome(){
     clearSearchHash(); clearSearchInput();
     state.mode = 'feed'; state.q = ''; state.group = '전체'; state.cat = null;
     state.sGroup = null; state.sBrand = null;
-    state.winter = false;
+    state.winter = false; state.holiday = false;
     state.brand = null; state.queue = null;
     renderTabs(); renderBrands();
     el('catName').textContent = 'ALL ITEMS';
@@ -4299,6 +4477,8 @@ footer .f-kakao{background:var(--gold);color:#12271F}
      이동한다. 목록으로 돌아올 때는 진입 전에 보던 맨 위 카드를 기준으로 위치를 되돌려,
      '최근 본 상품' 줄이 새로 생기는 등 위쪽 높이가 바뀌어도 같은 자리에 서게 한다. */
   var detailNav = null, savedScroll = null;
+  var detailScope = null;   /* 이 상세를 보는 동안 이전/다음의 기준이 되는 범위(브랜드·카테고리/대분류) */
+  var openPrefer = null;    /* 상세를 열 때 먼저 시도할 범위(카톡 링크 첫 진입 = 그 상품의 브랜드·카테고리) */
   function detailListFor(p){
     var lists = [];
     if(state.mode === 'search') lists.push(searchHits);
@@ -4346,43 +4526,312 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     setTimeout(apply, 90);
     setTimeout(apply, 260);
   }
-  /* 2026-12-07 개선 #1: 사진 위 좌우 화살표 — 상·하단 '이전 / 다음' 글자 버튼과 같은 detailStep 을 쓴다.
-     첫 상품에서는 왼쪽, 마지막 상품에서는 오른쪽 화살표를 아예 그리지 않아 경계에서 헷갈리지 않는다. */
-  function sideNavHTML(){
+  /* ---------------- 2026-12-11 개선 #1: 상세 이전/다음 — 카테고리 전체 기준 ----------------
+     예전에는 화면에 불러온 목록(state.items, 첫 청크 418건)이 기준이라 가방 15,233건 중 418번째에서
+     '다음'이 꺼졌고, 카톡 링크로 바로 들어오면 이전/다음 버튼이 아예 없었다. 이제 그 상품이 속한
+     카테고리(대분류·브랜드) 전체를 기준으로 '1 / 15,233' 처럼 총 개수와 순번을 보여 주고,
+     청크 끝에 닿으면 다음 청크를 그 자리에서 받아 이어서 넘긴다. 청크별 상품 수는 작은 색인
+     data/nx.json 에서 읽어(3KB) 숫자를 바로 계산한다. */
+  var NX = null, NX_P = null;
+  function loadNX(){
+    if(!NX_P){
+      NX_P = fetchJSON('data/nx.json').then(function(o){ NX = o || {}; return NX; })
+        .catch(function(){ NX = {}; return NX; });
+    }
+    return NX_P;
+  }
+  function nxLens(kind, key){
+    if(!NX || !NX[kind] || !key) return null;
+    var a = NX[kind][key];
+    return (a && a.length) ? a : null;
+  }
+  function navPrefix(lens, k){
+    var s = 0, n = Math.min(k || 0, lens.length);
+    for(var i=0;i<n;i++) s += lens[i] || 0;
+    return s;
+  }
+  function navChunkUrl(kind, key, k){
+    return (kind === 'n') ? ('data/n/' + key + '-' + k + '.json') : ('data/c/' + key + '-' + k + '.json');
+  }
+  /* 청크를 읽을 때마다 '이 상품은 어느 청크 몇 번째'인지 적어 둔다 — 상세를 열 때
+     화면에 불러온 목록과 상관없이 그 상품의 자리를 바로 알 수 있게. */
+  var ITEM_POS = {}, CHUNK_CACHE = {}, CHUNK_ORDER = [];
+  function regChunk(kind, key, k, list){
+    if(!list || !list.length || k == null) return;
+    for(var i=0;i<list.length;i++){
+      var it = list[i];
+      if(it && it.i != null){
+        var idKey = String(it.i);
+        if(!ITEM_POS[idKey]) ITEM_POS[idKey] = {};
+        ITEM_POS[idKey][kind + ':' + key] = {kind:kind, key:key, k:k, idx:i};
+      }
+    }
+    var ck = kind + ':' + key + ':' + k;
+    if(!CHUNK_CACHE[ck]) CHUNK_ORDER.push(ck);
+    CHUNK_CACHE[ck] = list;
+    while(CHUNK_ORDER.length > 6){
+      var old = CHUNK_ORDER.shift();
+      if(old !== ck) delete CHUNK_CACHE[old];
+    }
+  }
+  function chunkFor(kind, key, k){
+    var ck = kind + ':' + key + ':' + k;
+    if(CHUNK_CACHE[ck]) return Promise.resolve(CHUNK_CACHE[ck]);
+    return fetchJSON(navChunkUrl(kind, key, k)).then(function(list){
+      regChunk(kind, key, k, list);
+      return list || [];
+    });
+  }
+  function formattedNum(n){ return (n || 0).toLocaleString('en-US'); }
+  /* 상품 하나가 여러 범위(전체 피드·가방 피드·브랜드 카테고리)에 들어 있으므로 범위별로 따로 적는다 */
+  function posIn(id, kind, key){
+    var m = ITEM_POS[id];
+    return (m && m[kind + ':' + key]) || null;
+  }
+  function anyPos(id, kind){
+    var m = ITEM_POS[id];
+    if(!m) return null;
+    var keys = Object.keys(m);
+    for(var i=0;i<keys.length;i++){
+      var e = m[keys[i]];
+      if(!kind || e.kind === kind) return e;
+    }
+    return null;
+  }
+  function indexOfId(list, id){
+    if(!list) return -1;
+    for(var i=0;i<list.length;i++){ if(list[i] && String(list[i].i) === id) return i; }
+    return -1;
+  }
+  /* 지금 보고 있는 목록의 범위(대분류 피드·브랜드 카테고리). 검색·찜·공유는 목록 자체가 기준. */
+  function navScopeNow(){
+    if(!META) return null;
+    if(state.mode === 'cat' && state.cat) return {kind:'c', key:state.cat};
+    if(state.mode === 'feed' && !state.cat && !state.brand && !seasonOn()) return {kind:'n', key:groupOf(state.group).key};
+    return null;
+  }
+  function seqNav(kind, key, k, idx, sort){
+    var lens = nxLens(kind, key);
+    if(!lens || k == null || idx == null || idx < 0) return null;
+    var total = 0;
+    for(var i=0;i<lens.length;i++) total += lens[i] || 0;
+    var c = (kind === 'c' && CATS[key]) ? CATS[key] : null;
+    if(c && (c.count || 0) > total) total = c.count;
+    return {type:'seq', kind:kind, key:key, lens:lens, total:total, k:k, idx:idx, sort:(sort === 'old' ? 'old' : 'new')};
+  }
+  /* 그 상품이 속한 브랜드·카테고리 전체를 기준으로 이전/다음을 잡는다.
+     위치를 아직 모르면(카톡 링크 첫 진입) 뒤에서 찾아 숫자만 다시 그린다. */
+  function navFor(p, preferScope){
+    var iid = String(p.i);
+    /* 1) 검색·찜·공유는 그 화면의 목록이 곧 기준이다(지금까지와 같다) */
+    if(state.mode === 'search'){
+      var si = indexOfId(searchHits, iid);
+      if(si >= 0) return {type:'list', list:searchHits, idx:si};
+    }
+    if((state.mode === 'wish' || state.mode === 'shared') && state.items){
+      var wi = indexOfId(state.items, iid);
+      if(wi >= 0) return {type:'list', list:state.items, idx:wi};
+    }
+    var sc = navScopeNow(), pos = null, posAny = anyPos(iid);
+    /* 2) 이 상세를 보는 동안 이미 잡힌 범위(상품을 넘겨도 같은 기준을 유지한다) */
+    if(detailScope){
+      var dp = posIn(iid, detailScope.kind, detailScope.key);
+      var nd = dp ? seqNav(detailScope.kind, detailScope.key, dp.k, dp.idx, state.sort) : null;
+      if(nd) return nd;
+    }
+    /* 2-1) 상세를 열 때 지정한 범위 — 카톡 링크로 바로 들어온 손님은 그 브랜드·카테고리 안에서 본다 */
+    if(preferScope && preferScope.kind && preferScope.key){
+      var pp = posIn(iid, preferScope.kind, preferScope.key);
+      var np = pp ? seqNav(preferScope.kind, preferScope.key, pp.k, pp.idx, 'new') : null;
+      if(np) return np;
+    }
+    /* 3) 지금 보고 있는 목록과 같은 범위면 그 범위 전체 (가방 탭 → 가방 15,233건) */
+    if(sc){
+      pos = posIn(iid, sc.kind, sc.key);
+      if(pos){
+        var nv = seqNav(sc.kind, sc.key, pos.k, pos.idx, state.sort);
+        if(nv) return nv;
+      }
+    }
+    /* 4) 상품이 든 청크를 알고 있으면 그 청크의 범위(브랜드·카테고리) 기준 */
+    if(posAny){
+      var nv2 = seqNav(posAny.kind, posAny.key, posAny.k, posAny.idx, 'new');
+      if(nv2) return nv2;
+    }
+    /* 5) 카톡 링크 등으로 바로 들어온 경우: 그 상품의 브랜드·카테고리 전체 기준 */
+    var cat = CATS[p.x];
+    var clens = nxLens('c', p.x);
+    if(cat && clens && (cat.count || 0) > 1){
+      var nv3 = seqNav('c', p.x, 0, 0, 'new');
+      if(nv3){ nv3.pending = true; locateInScope(nv3, p); return nv3; }
+    }
+    /* 6) 그 밖의 화면(악세사리·겨울·브랜드 칩)은 예전처럼 화면에 불러온 목록 기준 */
+    var ln = detailListFor(p);
+    if(ln) return {type:'list', list:ln.list, idx:ln.idx};
+    return null;
+  }
+  function locateInScope(nav, p){
+    var iid = String(p.i);
+    var pos = posIn(iid, nav.kind, nav.key);
+    if(pos){
+      nav.k = pos.k; nav.idx = pos.idx; nav.pending = false; refreshNavUI(); return;
+    }
+    function hit(k, i){ nav.k = k; nav.idx = i; nav.pending = false; refreshNavUI(); }
+    piLookup(iid).then(function(loc){
+      if(detailNav !== nav) return false;
+      if(!loc || loc[0] !== nav.key || loc[1] == null) return false;
+      return chunkFor(nav.kind, nav.key, loc[1]).then(function(list){
+        if(detailNav !== nav) return true;
+        for(var i=0;i<(list || []).length;i++){ if(String(list[i].i) === iid){ hit(loc[1], i); return true; } }
+        return false;
+      });
+    }).then(function(ok){
+      if(ok || detailNav !== nav || !nav.pending) return;
+      /* 위치 색인이 오래된 경우: 브랜드 카테고리 청크를 앞에서부터 확인(보통 몇 개 안 된다) */
+      var k = 0;
+      (function scan(){
+        if(detailNav !== nav || !nav.pending || k >= nav.lens.length) return;
+        var at = k++;
+        chunkFor(nav.kind, nav.key, at).then(function(list){
+          if(detailNav !== nav) return;
+          for(var i=0;i<(list || []).length;i++){ if(String(list[i].i) === iid){ hit(at, i); return; } }
+          scan();
+        }).catch(function(){ scan(); });
+      })();
+    }).catch(function(){});
+  }
+  /* 현재 순번·총 개수 (0부터 pos, 화면에는 pos+1 로 쓴다) */
+  function navState(){
     var nav = detailNav;
-    if(!nav || !nav.list || nav.list.length < 2) return '';
-    var i = nav.idx, n = nav.list.length;
-    return '<button type="button" class="dgal-nav dgal-prev" data-dnav="prev" aria-label="이전 상품"'+(i <= 0 ? ' hidden' : '')+'>'+
+    if(!nav || nav.pending) return null;
+    if(nav.type === 'seq'){
+      var prefix = navPrefix(nav.lens, nav.k);
+      var fwd = prefix + nav.idx;
+      var pos = (nav.sort === 'old') ? (nav.total - 1 - fwd) : fwd;
+      if(pos < 0) pos = 0;
+      if(pos > nav.total - 1) pos = nav.total - 1;
+      return {pos:pos, total:nav.total, prev:pos > 0, next:pos < nav.total - 1};
+    }
+    var i = nav.idx || 0, n = (nav.list || []).length;
+    if(!n) return null;
+    return {pos:i, total:n, prev:i > 0, next:i < n - 1};
+  }
+  function navInnerHTML(st){
+    return '<button type="button" class="dnav-b" data-dnav="prev"'+(st.prev ? '' : ' disabled')+'>'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 5l-7 7 7 7"/></svg>이전</button>'+
+      '<span class="dnav-n">'+formattedNum(st.pos + 1)+' / '+formattedNum(st.total)+'</span>'+
+      '<button type="button" class="dnav-b" data-dnav="next"'+(st.next ? '' : ' disabled')+'>'+
+        '다음<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5l7 7-7 7"/></svg></button>';
+  }
+  function navHTML(bottom){
+    var st = navState();
+    var id = bottom ? 'dNavBot' : 'dNavTop';
+    var ok = !!(st && st.total > 1);
+    return '<div class="d-nav'+(bottom ? ' bot' : '')+'" id="'+id+'"'+(ok ? '' : ' hidden')+'>'+(ok ? navInnerHTML(st) : '')+'</div>';
+  }
+  /* 2026-12-07 개선 #1: 사진 위 좌우 화살표 — 상·하단 '이전 / 다음' 글자 버튼과 같은 detailStep 을 쓴다.
+     첫 상품에서는 왼쪽, 마지막 상품에서는 오른쪽 화살표를 숨겨 경계에서 헷갈리지 않는다. */
+  function sideNavHTML(){
+    var st = navState();
+    var ok = !!(st && st.total > 1);
+    return '<button type="button" class="dgal-nav dgal-prev" data-dnav="prev" aria-label="이전 상품"'+((ok && st.prev) ? '' : ' hidden')+'>'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 5l-7 7 7 7"/></svg></button>'+
-      '<button type="button" class="dgal-nav dgal-next" data-dnav="next" aria-label="다음 상품"'+(i >= n - 1 ? ' hidden' : '')+'>'+
+      '<button type="button" class="dgal-nav dgal-next" data-dnav="next" aria-label="다음 상품"'+((ok && st.next) ? '' : ' hidden')+'>'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5l7 7-7 7"/></svg></button>';
   }
-
-  function navHTML(bottom){
-    var nav = detailNav;
-    if(!nav || !nav.list || nav.list.length < 2) return '';
-    var i = nav.idx, n = nav.list.length;
-    var prevOff = i <= 0, nextOff = i >= n - 1;
-    return '<div class="d-nav'+(bottom ? ' bot' : '')+'">'+
-      '<button type="button" class="dnav-b" data-dnav="prev"'+(prevOff ? ' disabled' : '')+'>'+
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 5l-7 7 7 7"/></svg>이전</button>'+
-      '<span class="dnav-n">'+(i+1)+' / '+n+'</span>'+
-      '<button type="button" class="dnav-b" data-dnav="next"'+(nextOff ? ' disabled' : '')+'>'+
-        '다음<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5l7 7-7 7"/></svg></button>'+
-    '</div>';
+  /* 위치를 뒤에서 찾았을 때 상세 전체를 다시 그리지 않고 숫자·화살표만 갱신한다 */
+  function refreshNavUI(){
+    if(!detail || !cur) return;
+    var st = navState();
+    var ok = !!(st && st.total > 1);
+    ['dNavTop', 'dNavBot'].forEach(function(id){
+      var node = document.getElementById(id);
+      if(!node) return;
+      if(!ok){ node.setAttribute('hidden', ''); node.innerHTML = ''; return; }
+      node.removeAttribute('hidden');
+      node.innerHTML = navInnerHTML(st);
+    });
+    var pv = detail.querySelector('.dgal-prev'), nx2 = detail.querySelector('.dgal-next');
+    if(pv) pv.hidden = !(ok && st.prev);
+    if(nx2) nx2.hidden = !(ok && st.next);
+  }
+  /* 목록형(검색·찜·공유·불러온 목록) 이전/다음에서 사진이 없는 항목을 만났을 때: 청크에서 찾아 연다 */
+  function stepLazy(e){
+    var id = String(e.i);
+    var pos = anyPos(id);
+    if(pos){
+      chunkFor(pos.kind, pos.key, pos.k).then(function(list){
+        var it = list && list[pos.idx];
+        if(it && it.m && it.m.length) stepTo(it);
+      }).catch(function(){});
+      return;
+    }
+    piLookup(id).then(function(loc){
+      if(!loc) return null;
+      return chunkFor('c', loc[0], loc[1]).then(function(list){
+        for(var i=0;i<(list || []).length;i++){ if(String(list[i].i) === id && list[i].m && list[i].m.length){ stepTo(list[i]); return; } }
+      });
+    }).catch(function(){});
   }
   function detailStep(dir){
     var nav = detailNav; if(!nav) return;
-    var j = (nav.idx || 0) + (dir === 'prev' ? -1 : 1);
-    if(j < 0 || j >= nav.list.length) return;
+    var sign = (dir === 'prev') ? -1 : 1;
+    if(nav.type === 'seq'){
+      var st = navState();
+      if(!st) return;
+      /* 화면에 보이는 순서(최신순/오래된순)대로 한 칸 */
+      var step = (nav.sort === 'old') ? -sign : sign;
+      navGo(nav, navPrefix(nav.lens, nav.k) + nav.idx + step);
+      return;
+    }
+    var j = (nav.idx || 0) + sign;
+    if(j < 0 || j >= (nav.list || []).length) return;
     var e = nav.list[j];
     if(!e) return;
     if(e.m && e.m.length){ stepTo(e); return; }
-    if(!e.x || e.k === undefined || e.k === null || e.k === '') return;
-    var id = e.i;
-    fetchJSON('data/c/' + e.x + '-' + e.k + '.json').then(function(list){
-      for(var i=0;i<list.length;i++){ if(list[i].i === id){ stepTo(list[i]); return; } }
-    }).catch(function(){});
+    stepLazy(e);
+  }
+  /* seq(청크 기반) 이전/다음: 다음 청크가 필요하면 그 자리에서 받아 이어 넘긴다 */
+  function navGo(nav, target){
+    if(!nav || target < 0 || target >= nav.total) return;
+    var lens = nav.lens, k = 0, prefix = 0, found = false;
+    for(k=0;k<lens.length;k++){
+      var len = lens[k] || 0;
+      if(len > 0 && target < prefix + len){ found = true; break; }
+      prefix += len;
+    }
+    if(!found){
+      /* 색인(nx)이 데이터보다 오래되어 새 청크가 더 있으면 그 다음 청크 파일을 그대로 시도한다 */
+      var tail = prefix;
+      if(target >= tail && target < nav.total && lens.length < 400){
+        k = lens.length; prefix = tail; found = true;
+      }
+    }
+    if(!found) return;
+    var idx = target - prefix;
+    var ck = nav.kind + ':' + nav.key + ':' + k;
+    if(CHUNK_CACHE[ck]){
+      var hit = CHUNK_CACHE[ck][idx];
+      if(hit && !isDeleted(hit)){ stepTo(hit); return; }
+    }
+    if(nav.busy) return;
+    nav.busy = true;
+    chunkFor(nav.kind, nav.key, k).then(function(list){
+      nav.busy = false;
+      if(detailNav !== nav) return;
+      var it = (list || [])[idx];
+      if(!it){
+        /* 데이터가 바뀌어 이 청크 길이가 색인과 다르면 실제 길이로 고쳐 다시 계산한다 */
+        nav.lens[k] = (list || []).length;
+        navGo(nav, target);
+        return;
+      }
+      if(isDeleted(it)){ navGo(nav, target + (target >= prefix ? 1 : -1)); return; }
+      stepTo(it);
+    }).catch(function(){
+      nav.busy = false;
+      if(detailNav === nav) showToast('상품을 불러오지 못했어요 · 잠시 후 다시 시도해 주세요');
+    });
   }
   function stepTo(p){
     if(!p || isDeleted(p)) return;
@@ -4391,16 +4840,25 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     if(pushedId) pushedId = p.i;
   }
 
-  function openProduct(p, push){
+  function openProduct(p, push, preferScope){
     if(isDeleted(p)){ showToast('삭제된 게시글입니다'); return; }
     /* 지은님 전용 통계: 상품 상세를 열 때 그 상품 조회 1회 기록(세션당 상품마다 1번, 손님 화면 비노출) */
     if(!ADMIN) statProduct(p);
     /* 관리자 모드에서는 상세 화면을 열 때 바를 접어 헤더의 [수정]·[이동] 버튼을 가리지 않게 한다 */
     if(ADMIN && adminBar) adminFold(true);
     var wasOpen = !!(detail && !detail.hidden && cur);
-    if(!wasOpen) savedScroll = captureListScroll();
+    if(!wasOpen){ savedScroll = captureListScroll(); detailScope = null; }
     cur = p; galIdx = 0;
-    detailNav = detailListFor(p);
+    openPrefer = preferScope || null;
+    detailNav = navFor(p, openPrefer);
+    if(detailNav && detailNav.type === 'seq') detailScope = {kind:detailNav.kind, key:detailNav.key};
+    /* 청크 색인(nx)이 아직 안 왔으면 오면 다시 잡는다 — 그 동안은 예전처럼 목록 기준 */
+    if(!NX) loadNX().then(function(){
+      if(cur !== p) return;
+      detailNav = navFor(p, openPrefer);
+      if(detailNav && detailNav.type === 'seq') detailScope = {kind:detailNav.kind, key:detailNav.key};
+      refreshNavUI();
+    });
     detail.hidden = false;
     detail.innerHTML = detailHTML(p);
     if(dCta){ dCta.innerHTML = ctaHTML(); dCta.hidden = false; }
@@ -4462,19 +4920,69 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     dJumpRaf = true;
     requestAnimationFrame(function(){ dJumpRaf = false; dJumpPaint(); });
   }
-  function dJumpPaint(){
+  /* 2026-12-11 개선 #5: DETAIL 헤더 바로 아래 가로 미니 썸네일 바.
+     k번째 썸네일을 누르면 DETAIL 스택의 k번째 큰 사진으로 부드럽게 이동하고 테두리를 옮긴다. */
+  function dThumbsHTML(list){
+    if(!list || !list.length) return '';
+    return '<div class="d-thumbs" id="dThumbs" aria-label="사진 빠른 이동">'+
+      list.map(function(u,i){
+        return '<button type="button" class="d-thumb'+(i===0?' on':'')+'" data-thumb="'+(i+1)+'" aria-current="'+(i===0?'true':'false')+'" aria-label="'+(i+1)+'번 사진으로 이동">'+
+          '<img loading="lazy" decoding="async" alt="" src="'+esc(mini(u))+'">'+
+          '<span class="d-thumb-n">'+(i+1)+'</span></button>';
+      }).join('')+'</div>';
+  }
+  function dThumbPaint(n){
     if(!detail || detail.hidden) return;
-    var bars = detail.querySelectorAll('.d-jump');
-    if(!bars.length) return;
+    var bar = detail.querySelector('.d-thumbs'); if(!bar) return;
+    var btns = bar.querySelectorAll('.d-thumb');
+    if(!btns.length) return;
+    var cur2 = (n == null) ? 1 : n, active = null;
+    for(var i=0;i<btns.length;i++){
+      var on = (i === cur2 - 1);
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-current', on ? 'true' : 'false');
+      if(on) active = btns[i];
+    }
+    if(!active) return;
+    /* 선택한 썸네일이 바 밖으로 나가 있으면 그쪽으로 민다 */
+    var left = active.offsetLeft, right = left + active.offsetWidth;
+    var l = bar.scrollLeft, r = l + bar.clientWidth;
+    if(left < l + 8) bar.scrollLeft = Math.max(0, left - 8);
+    else if(right > r - 8) bar.scrollLeft = right - bar.clientWidth + 8;
+  }
+  function dThumbTo(n){
+    if(!detail || detail.hidden) return;
+    n = parseInt(n, 10) || 1;
+    dThumbPaint(n);
+    var fig = detail.querySelector('.d-stack figure[data-cut="'+n+'"]');
+    if(!fig) return;
+    var top = detail.scrollTop + fig.getBoundingClientRect().top - detail.getBoundingClientRect().top - 58;
+    if(top < 0) top = 0;
+    try{ detail.scrollTo({top: top, behavior: 'smooth'}); }catch(e){ detail.scrollTop = top; }
+    setTimeout(function(){ if(detail && !detail.hidden) dJumpPaint(); }, 420);
+  }
+  /* 지금 화면 위쪽에 걸린 컷 번호(1부터) — 점프 바와 미니 썸네일이 같은 값을 쓴다 */
+  function dCutAtTop(){
+    if(!detail || detail.hidden) return 1;
     var stack = detail.querySelector('.d-stack');
-    if(!stack) return;
+    if(!stack) return 1;
     var n = stack.children.length;
-    if(!n) return;
+    if(!n) return 1;
+    /* 맨 아래까지 내려왔으면 마지막 컷이 지금 보는 컷이다(마지막 컷은 위로 올라오지 못한다) */
+    if(detail.scrollTop + detail.clientHeight >= detail.scrollHeight - 4) return n;
     var sr = stack.getBoundingClientRect(), dr = detail.getBoundingClientRect();
     var h = (sr.height / n) || 1;
     var at = Math.floor((dr.top + 120 - sr.top) / h);
     if(at < 0) at = 0; if(at > n - 1) at = n - 1;
-    var now = String(at + 1);
+    return at + 1;
+  }
+  function dJumpPaint(){
+    if(!detail || detail.hidden) return;
+    var at = dCutAtTop();
+    dThumbPaint(at);
+    var bars = detail.querySelectorAll('.d-jump');
+    if(!bars.length) return;
+    var now = String(at);
     for(var i=0;i<bars.length;i++){
       var b = bars[i].querySelector('.dj-now');
       if(b && b.textContent !== now) b.textContent = now;
@@ -4509,6 +5017,27 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     return (sub && sub !== g) ? (g + ' / ' + sub) : g;
   }
 
+  /* 2026-12-11 개선 #2: 상세 '사진' 줄을 그 상품의 실제 구성대로 적는다.
+     데이터에는 컷별 '모델컷' 표시 필드가 없다(m[]는 사진 주소 배열뿐). 그래서 확실한 것만 적는다.
+       · 가방: 착샷(모델컷)을 겉표지·상세 갤러리 모두에서 빼는 고정 규칙(2026-12-06) → 전부 상품컷
+       · 그 밖: 겉표지 전용 착샷(cv)이 상세 사진과 따로 있는 상품만 '모델컷 1컷'으로 셀 수 있다
+       · 셀 수 없으면 '전체 N컷' — 모델컷이 있는지 없는지 단정하지 않는다
+     (예전 문구 'N컷 (상품컷 + 모델컷)' 은 모델컷이 0장인 상품에도 그대로 찍혔다.) */
+  function isBagProduct(p){
+    var c = p && CATS[p.x];
+    if(c && c.group) return c.group === 'bag';
+    return !!(p && (p.s === 'bag' || p.g === '가방'));
+  }
+  function photoCutText(p){
+    var imgs = (p && p.m) || [];
+    var n = imgs.length;
+    if(!n) return '0컷';
+    if(isBagProduct(p)) return '상품컷 ' + n + '컷';
+    var cv = String((p && p.cv) || '');
+    if(cv && imgs.indexOf(cv) < 0) return '상품컷 ' + n + '컷 · 모델컷 1컷';
+    return '전체 ' + n + '컷';
+  }
+
   function detailHTML(p){
     var imgs = p.m || [];
     var specs = [];
@@ -4521,7 +5050,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     if(colTxt) specs.push(['컬러', colTxt, 'color']);
     if(p.z) specs.push(['사이즈', fmtSize(p.z)]);
     if(p.d) specs.push(['상품번호', p.d]);
-    specs.push(['사진', imgs.length + '컷 (상품컷 + 모델컷)']);
+    specs.push(['사진', photoCutText(p)]);
 
     /* 2026-12-02 개선 #8: 같은 사진을 상단 갤러리와 하단 DETAIL 스택에 두 번 그리지 않는다.
        갤러리는 앞 GAL_MAX컷(의류는 착샷 3장), DETAIL 은 나머지 컷 — 착샷3장→상세사진 순서와
@@ -4595,6 +5124,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
       '</div>'+
       (stackImgs.length ?
       '<div class="d-gallery-head"><h3>DETAIL · 전체 '+imgs.length+'컷</h3><button type="button" class="d-grid-btn" id="dGridBtn">3열 모아보기</button></div>'+
+      dThumbsHTML(stackImgs)+
       dJumpHTML(imgs.length, false)+
       '<div class="d-stack">'+stackImgs.map(function(u,i){
          return '<figure data-cut="'+(i+1)+'"><img loading="lazy" decoding="async" alt="'+esc(p.n)+' 상세 '+(i+1)+'" src="'+esc(mid(u))+'" onload="dAR(this)" onerror="retryImg(this)">'+
@@ -4607,6 +5137,11 @@ footer .f-kakao{background:var(--gold);color:#12271F}
       '<div class="d-rel" id="relWrap" hidden>'+
         '<div class="d-rel-head"><h3>같은 브랜드 · 카테고리</h3><span id="relNote"></span></div>'+
         '<div class="d-rel-grid" id="relGrid"></div>'+
+      '</div>'+
+      /* 2026-12-11 개선 #3: 같은 브랜드의 '다른 품목' 한 줄 (신발·의류·지갑 등이 있을 때만 보인다) */
+      '<div class="d-xcat" id="xcatWrap" hidden>'+
+        '<div class="d-rel-head"><h3 id="xcatHead">다른 품목</h3><span id="xcatNote"></span></div>'+
+        '<div class="d-xcat-row" id="xcatRow"></div>'+
       '</div>'+
       navHTML(true)+
     '</div>';
@@ -4664,11 +5199,18 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     /* 2026-12-06 지은님: 상세 화면에서도 삼선(≡)으로 전체 카테고리 드로어를 연다 */
     var dmenu = el('dMenu');
     if(dmenu) dmenu.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); openDrawer(); });
-    /* 2026-12-03 개선 #3: 상·하단 이전/다음 버튼 — 상세를 나가지 않고 앞·뒤 상품으로 */
-    Array.prototype.forEach.call(detail.querySelectorAll('[data-dnav]'), function(b){
-      if(b.hasAttribute('disabled')) return;
-      b.addEventListener('click', function(){ detailStep(b.getAttribute('data-dnav')); });
-    });
+    /* 2026-12-03 개선 #3: 상·하단 이전/다음 버튼 — 상세를 나가지 않고 앞·뒤 상품으로
+       2026-12-11 개선 #1: 위치를 뒤에서 찾거나 청크를 더 받아 숫자·버튼을 다시 그려도
+       계속 눌리도록 상세 상자 하나에 위임으로 건다(버튼마다 리스너를 붙이지 않는다). */
+    if(!detail.dataset.dnavBound){
+      detail.dataset.dnavBound = '1';
+      detail.addEventListener('click', function(e){
+        var b = e.target.closest && e.target.closest('[data-dnav]');
+        if(!b || b.hasAttribute('disabled') || b.hidden) return;
+        e.preventDefault();
+        detailStep(b.getAttribute('data-dnav'));
+      });
+    }
     /* 2026-12-05 개선 #1: 다컷 DETAIL 처음·중간·끝 빠른 이동 */
     Array.prototype.forEach.call(detail.querySelectorAll('[data-jump]'), function(b){
       b.addEventListener('click', function(e){ e.preventDefault(); dJumpTo(b.getAttribute('data-jump')); });
@@ -4677,6 +5219,13 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     var g0 = detail.querySelector('.gal img');
     if(g0 && g0.complete && g0.naturalWidth) window.dAR(g0);
     dJumpPaint();
+    /* 2026-12-11 개선 #5: 미니 썸네일 바 — k번 컷을 누르면 그 컷으로 부드럽게 이동 */
+    Array.prototype.forEach.call(detail.querySelectorAll('.d-thumbs [data-thumb]'), function(b){
+      b.addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        dThumbTo(b.getAttribute('data-thumb'));
+      });
+    });
     /* 상단 VELVET ARCHIVE 로고 = 홈(전체 목록 첫 화면). 상세를 닫고 검색·필터를 초기화한 뒤 맨 위로 (2026-12-01 지은님) */
     var dBrandBtn = el('dBrandBtn');
     if(dBrandBtn) dBrandBtn.addEventListener('click', function(){ goSpecBrand(p); });
@@ -4721,7 +5270,8 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     /* 2026-12-07 개선 #1: 모바일에서 사진을 좌우로 밀어 이전/다음 상품으로 (상품이 1건뿐이면 동작 없음).
        세로 스크롤과 헷갈리지 않게 가로 이동이 세로보다 확실히 클 때만 넘긴다. */
     var galWrap = detail.querySelector('.gal');
-    if(galWrap && detailNav && detailNav.list && detailNav.list.length > 1){
+    var swipeSt0 = navState();
+    if(galWrap && swipeSt0 && swipeSt0.total > 1){
       var gsx = 0, gsy = 0, gsw = false;
       galWrap.addEventListener('touchstart', function(e){
         if(e.touches.length !== 1) return;
@@ -4739,9 +5289,10 @@ footer .f-kakao{background:var(--gold);color:#12271F}
         if(Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
         galSwipeAt = Date.now();
         var dir = dx < 0 ? 'next' : 'prev';
-        var nav = detailNav, j = (nav.idx || 0) + (dir === 'prev' ? -1 : 1);
-        if(j < 0){ showToast('첫 상품이에요'); return; }
-        if(j >= nav.list.length){ showToast('마지막 상품이에요'); return; }
+        var stS = navState();
+        if(!stS) return;
+        if(dir === 'prev' && !stS.prev){ showToast('첫 상품이에요'); return; }
+        if(dir === 'next' && !stS.next){ showToast('마지막 상품이에요'); return; }
         detailStep(dir);
       }, {passive:true});
     }
@@ -4806,6 +5357,75 @@ footer .f-kakao{background:var(--gold);color:#12271F}
       }
     });
     loadRelated(p);
+    loadOtherCats(p);
+  }
+
+  /* ---------------- 2026-12-11 개선 #3: 같은 브랜드 '다른 품목' 한 줄 ----------------
+     연관상품(relDiverse)은 같은 브랜드+같은 품목만 채워진다. 에르메스 가방을 본 손님이
+     에르메스 신발·의류·지갑으로 이어지도록, 그 브랜드에 다른 품목 상품이 있을 때만
+     품목별 대표 상품 카드를 한 줄로 보여 준다. 카드를 누르면 그 브랜드+품목 목록으로 간다.
+     대표 사진은 data/t/<카테고리>-0.json(청크 0의 겉표지 표, 50KB 남짓)에서 가장 새 상품 것을 쓴다. */
+  var xcatCoverCache = {};
+  function xcatRepCover(slug){
+    if(xcatCoverCache[slug] != null) return Promise.resolve(xcatCoverCache[slug]);
+    return fetchJSON('data/t/' + slug + '-0.json').then(function(o){
+      var cover = '';
+      for(var k in (o || {})){
+        if(k === '_s') continue;
+        if(o[k]){ cover = o[k]; break; }
+      }
+      xcatCoverCache[slug] = cover;
+      return cover;
+    }).catch(function(){ xcatCoverCache[slug] = ''; return ''; });
+  }
+  function otherCatsOf(p){
+    if(!META || !p || !p.b) return [];
+    var want = sNorm(p.b), out = [], seen = {};
+    (META.categories || []).forEach(function(c){
+      if(!c || !c.slug || c.slug === p.x) return;
+      if(!(c.count > 0)) return;
+      if(sNorm(c.label) !== want) return;
+      var lab = c.gl || groupLabelOf(c.group) || '';
+      if(!lab || seen[lab]) return;          /* 시계·주얼리처럼 한 품목에 카테고리가 둘이면 하나만 */
+      seen[lab] = 1;
+      out.push({slug:c.slug, label:lab, count:c.count});
+    });
+    out.sort(function(a,b){ return (b.count || 0) - (a.count || 0); });
+    return out;
+  }
+  function loadOtherCats(p){
+    var wrap = el('xcatWrap'), row = el('xcatRow');
+    if(!wrap || !row) return;
+    var cats = otherCatsOf(p);
+    if(!cats.length){ wrap.hidden = true; row.innerHTML = ''; return; }
+    var head = el('xcatHead'), note = el('xcatNote');
+    if(head) head.textContent = brandKoOf(p.b) + ' 다른 품목';
+    if(note) note.textContent = '같은 브랜드 · 다른 품목 ' + cats.length;
+    wrap.hidden = false;
+    row.innerHTML = cats.map(function(c){
+      return '<button type="button" class="xc-card" data-xcat="'+esc(c.slug)+'">'+
+        '<div class="ph"><img loading="lazy" decoding="async" alt="'+esc(brandKoOf(p.b))+' '+esc(c.label)+'" onload="this.classList.add(\'loaded\')" onerror="retryImg(this)"></div>'+
+        '<div class="nm">'+esc(c.label)+'<span class="cnt">'+formattedNum(c.count)+'</span></div>'+
+        '<div class="no">'+esc(p.b||'')+' '+esc(c.label)+'</div></button>';
+    }).join('');
+    cats.forEach(function(c, i){
+      xcatRepCover(c.slug).then(function(url){
+        if(cur !== p || !url) return;
+        var card = row.querySelectorAll('.xc-card')[i];
+        var img = card && card.querySelector('img');
+        if(img) img.src = thumb(url);
+      });
+    });
+    if(!row.dataset.bound){
+      row.dataset.bound = '1';
+      row.addEventListener('click', function(e){
+        var b = e.target.closest('[data-xcat]'); if(!b) return;
+        var slug = b.getAttribute('data-xcat'), c = CATS[slug];
+        if(!c) return;
+        var gl = groupLabelOf(c.group);
+        leaveDetailFor(function(){ selectGroup(gl, slug); });
+      });
+    }
   }
 
   /* ---------------- 상세 하단: 같은 브랜드·카테고리 연관 상품 ---------------- */
@@ -4964,6 +5584,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     setTimeout(function(){ if(!detail.classList.contains('on')){ detail.hidden = true; detail.innerHTML=''; } }, 300);
     cur = null;
     detailNav = null;
+    detailScope = null; openPrefer = null;
     syncDocTitle();
     renderRecent();
     restoreListScroll();
@@ -5088,11 +5709,28 @@ footer .f-kakao{background:var(--gold);color:#12271F}
 
   /* ---------------- copy / toast ---------------- */
   var toast = el('toast'), toastTimer;
-  function showToast(msg){
-    toast.textContent = msg;
+  /* 2026-12-11 개선 #7: actLabel·actFn 을 주면 토스트 오른쪽에 누를 수 있는 바로가기 버튼이 붙는다
+     (예: 찜을 담은 직후 '찜 목록 보기 →'). 버튼이 있으면 읽을 시간을 조금 더 준다. */
+  function showToast(msg, actLabel, actFn){
+    if(actLabel){
+      toast.classList.add('act');
+      toast.innerHTML = '<span class="t-msg"></span><button type="button" class="t-act"></button>';
+      toast.querySelector('.t-msg').textContent = msg;
+      var act = toast.querySelector('.t-act');
+      act.textContent = actLabel;
+      act.addEventListener('click', function(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        toast.classList.remove('on');
+        clearTimeout(toastTimer);
+        if(actFn) actFn();
+      });
+    } else {
+      toast.classList.remove('act');
+      toast.textContent = msg;
+    }
     toast.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ toast.classList.remove('on'); }, 2400);
+    toastTimer = setTimeout(function(){ toast.classList.remove('on'); }, actLabel ? 4200 : 2400);
   }
   /* 2026-12-07 개선 #3: 카톡 문의 흐름에서만 쓰는 큰 토스트 — 두 줄(제목·안내)로 또렷하게.
      복사 실패 시에도 같은 자리에서 무엇을 해야 하는지 알려 준다. */
