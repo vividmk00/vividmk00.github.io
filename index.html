@@ -4653,8 +4653,9 @@ footer .f-kakao{background:var(--gold);color:#12271F}
         if(nv) return nv;
       }
     }
-    /* 4) 상품이 든 청크를 알고 있으면 그 청크의 범위(브랜드·카테고리) 기준 */
-    if(posAny){
+    /* 4) 상품이 든 청크를 알고 있으면 그 청크의 범위(브랜드·카테고리) 기준.
+       단 겨울·홀리데이 모아보기는 여러 품목이 섞인 목록이라, 그 상품의 브랜드·품목 전체를 기준으로 본다(아래 5). */
+    if(posAny && !seasonOn()){
       var nv2 = seqNav(posAny.kind, posAny.key, posAny.k, posAny.idx, 'new');
       if(nv2) return nv2;
     }
