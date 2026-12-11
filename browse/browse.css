@@ -19,3 +19,8 @@ h1 span{font-size:.5em;color:#C0A469;letter-spacing:.08em;font-family:-apple-sys
 .pager .pv{letter-spacing:.06em}
 .pager .all{margin-left:auto;color:#8B9185;border:0;background:none;padding:7px 0}
 footer .fk{color:#0B4A3A;border-bottom:1px solid #E2D9C6}
+
+/* 브랜드·대분류 허브 (2026-12-11) */
+.gnav.bnav a{font-size:10.5px;padding:6px 10px}
+h1 .cnt{font-size:.42em;color:#C0A469;letter-spacing:.08em}
+.subnav{margin:0 0 16px}
