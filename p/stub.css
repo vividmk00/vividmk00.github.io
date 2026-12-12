@@ -20,11 +20,3 @@ h1 span{font-size:.55em;color:#8B9185;letter-spacing:.06em}
 .cats{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}.cats a{font-size:11px;letter-spacing:.06em;color:#54645A;border:1px solid #E2D9C6;background:#FFFCF4;padding:7px 11px}
 footer{border-top:1px solid #E2D9C6;background:#FFFCF4;padding:26px 0;margin-top:10px}footer .f{font-family:Georgia,serif;font-size:12px;letter-spacing:.2em;color:#0B4A3A;text-transform:uppercase}footer p{font-size:11.5px;color:#8B9185;margin:8px 0 0}
 .redirect{padding:60px 0;text-align:center}.redirect a{display:inline-block;margin-top:16px;padding:13px 22px;background:#0B4A3A;color:#F7F2E7;font-size:12px;letter-spacing:.08em}
-
-/* 검색어 안내 블록 (2026-12-12) */
-.kw{margin:34px 0 0;border-top:1px solid #EFEAE0;padding-top:22px}
-.kw h2{font-size:13px;font-weight:600;color:#20302A;margin:0 0 8px}
-.kw .note{font-size:11.5px;color:#8A8A8A;line-height:1.85;margin:0 0 14px}
-.links{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}
-.links a{border:1px solid #E4DED2;padding:8px 11px;color:#14261F;text-decoration:none}
-.links a:hover{border-color:#C0A469;color:#0B4A3A}
