@@ -15,6 +15,7 @@
    세지 않는 경우(메인 index.html 과 동일)
      · ?admin=1 로 보는 지은님 화면
      · 검색/미리보기 크롤러·자동화 브라우저 (STAT_BOT_RE, navigator.webdriver 등)
+     · ?notrack=1·?test=1·?va_test=1 또는 localStorage va_notrack=1 (검증·테스트)
      · localhost·file:// 미리보기
    API 가 느리거나 실패해도 손님 화면은 기다리지 않는다(모두 비동기, 실패는 조용히 무시).
    ========================================================================== */
@@ -34,8 +35,30 @@
       return STAT_BOT_RE.test(String(navigator.userAgent || ''));
     }catch(e){ return false; }
   })();
+  /* ---- 통계 제외 플래그 (2026-12-12) ----------------------------------
+     지은님 지시 "니가 테스트한거는 집계에 안잡히게해".
+     ?notrack=1 · ?test=1 · ?va_test=1 로 들어오면 이 브라우저 세션은
+     방문자·유입경로·지역·상품조회·시간별 기록을 하나도 보내지 않는다.
+     세션에 표시를 남겨 같은 탭에서 다른 페이지로 넘어가도 계속 제외된다.
+     localStorage.getItem('va_notrack')==='1' 이면 그 브라우저는 늘 제외.
+     ?admin=1(지은님 화면)도 같은 이유로 제외한다.                        */
+  var STAT_NOTRACK = (function(){
+    try{
+      var q = location.search || '';
+      if(/(^|[?&])(?:notrack|test|va_test)=1(?:&|$)/.test(q)){
+        try{ sessionStorage.setItem('va_notrack', '1'); }catch(e){}
+        try{ localStorage.setItem('va_notrack', '1'); }catch(e){}
+        return true;
+      }
+      if(/(^|[?&])admin=1(?:&|$)/.test(q)) return true;
+      if(localStorage.getItem('va_notrack') === '1') return true;
+      if(sessionStorage.getItem('va_notrack') === '1') return true;
+    }catch(e){}
+    return false;
+  })();
   var STAT_LIVE = (function(){
     try{
+      if(STAT_NOTRACK) return false;
       if(STAT_BOT) return false;
       if(location.protocol !== 'http:' && location.protocol !== 'https:') return false;
       return !/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname);
