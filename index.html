@@ -5168,13 +5168,14 @@ footer .f-kakao{background:var(--gold);color:#12271F}
 
 
   /* ============ 2026-12-12 개선안 3가지 ============
-     ① 상세 '사이즈 선택 칩 + 한국 사이즈 변환' ② 가방 '수납 체감 뱃지' ③ 목록 카드 '사진 바로 넘겨보기'
+     ① 상세 '사이즈 선택 칩' ② 가방 '수납 체감 뱃지' ③ 목록 카드 '사진 바로 넘겨보기'
+     ① 의 칩은 S·M·L 같은 기본 표기만 쓴다 — 'S (55)' 처럼 한국 숫자(44·55·66·77·88·99)를 붙이지 않는다(2026-12-12 지은님).
      상품 데이터(이름·사진 순서·겉표지)는 건드리지 않고 화면에서만 계산한다.
      · 카드 첫 화면은 늘 지금과 같은 겉표지 사진이고, 손님이 < > 를 누를 때만 다음 사진으로 간다. */
   var VSPICK = {};                                   /* 상품id → 손님이 고른 사이즈 표기 */
   var VS_CARDS = {};                                  /* 상품id → 카드 상품(오늘 업데이트·목록 공통) */
   var VS_SHOE_DEF = [35, 36, 37, 38, 39, 40];        /* 신발 기본: 35(225)~40(250) */
-  var VS_CLOTHES_KR = { XS: '44', S: '55', M: '66', L: '77', XL: '88', XXL: '99' };
+  var VS_CLOTHES_KR = { XS: '44', S: '55', M: '66', L: '77', XL: '88', XXL: '99' };  /* 상품에 적힌 '55·66·77' 을 XS~XXL 로 읽기만 하는 표. 칩에는 숫자를 쓰지 않는다(2026-12-12 지은님: S M L 만) */
   var VS_CLOTHES_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
   function vsGroupOf(p){
@@ -5214,10 +5215,10 @@ footer .f-kakao{background:var(--gold);color:#12271F}
       }
       for(i = 0; i < VS_CLOTHES_ORDER.length; i++){
         k = VS_CLOTHES_ORDER[i];
-        if(found[k]) out.push({ v: k, t: k + ' (' + VS_CLOTHES_KR[k] + ')' });
+        if(found[k]) out.push({ v: k, t: k });
       }
       if(!out.length){
-        out.push({ v: 'S', t: 'S (55)' }, { v: 'M', t: 'M (66)' }, { v: 'L', t: 'L (77)' });
+        out.push({ v: 'S', t: 'S' }, { v: 'M', t: 'M' }, { v: 'L', t: 'L' });
       }
       return out;
     }
