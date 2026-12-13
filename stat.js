@@ -3,6 +3,7 @@
    메인 index.html 안에 있던 통계 코드와 '똑같은 규격'으로 동작한다.
      · 같은 저장소(mantledb), 같은 namespace(velvet-stat-4h7q / velvet-stat-4h7q-d{YYYYMMDD})
      · 같은 필드 이름: visitors, src_*, loc_*, p{상품번호}
+       (src_*: insta·insta 계정이름(src_ig_*)·kakao·naver·google·linktree·linkfly·direct·etc)
      · 같은 세션 키:  vv_visit · vv_loc · vv_p_{상품번호}
    그래서 손님이 구글 검색으로 /p/{id}/ 에 들어와 '사진 N장 전체 보기'로 /#/p/{id} 에
    넘어가도 같은 세션에서는 방문자·상품 조회가 두 번 세지지 않는다.
@@ -129,12 +130,29 @@
       return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
     }catch(e){ return ''; }
   }
+  /* 이름표를 키에 넣을 수 있게 소문자 영숫자만 남긴다(한글·공백·기호는 떨어짐). */
+  function statSrcSlug(v, max){
+    return String(v || '').toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9]/g, '').slice(0, max || 24);
+  }
+  /* ?from=insta · ?utm_source=kakao 같은 지정값을 표준 키로 바꾼다.
+     ① 플랫폼 이름은 고정 키, ② ig_·insta_·instagram: 처럼 앞에 인스타를 붙이면 뒤를 계정 이름으로,
+     ③ 그 밖의 이름표는 그대로 인스타 계정 이름표로 본다(지은님이 계정마다 링크에 다는 이름).
+     한글만 있는 이름표처럼 키로 쓸 글자가 없으면 기타. */
   function statSrcNorm(v){
-    v = String(v || '').toLowerCase().replace(/[\s._-]+/g, '');
-    if(!v) return '';
-    if(/^(insta|instagram|ig|instastory|instareels|reels|릴스|인스타|인스타그램)$/.test(v)) return 'insta';
-    if(/^(kakao|kakaotalk|kakaostory|katalk|카톡|카카오|카카오톡)$/.test(v)) return 'kakao';
-    if(/^(naver|naverblog|blognaver|네이버|네이버블로그)$/.test(v)) return 'naver';
+    var raw = String(v || '').trim();
+    if(!raw) return '';
+    var flat = raw.toLowerCase().replace(/[\s._-]+/g, '');
+    if(/^(insta|instagram|ig|instastory|instareels|reel|reels|릴스|인스타|인스타그램)$/.test(flat)) return 'insta';
+    if(/^(kakao|kakaotalk|kakaostory|katalk|카톡|카카오|카카오톡)$/.test(flat)) return 'kakao';
+    if(/^(naver|naverblog|blognaver|네이버|네이버블로그)$/.test(flat)) return 'naver';
+    if(/^(google|googlesearch|구글)$/.test(flat)) return 'google';
+    if(/^(linktree|linktr|링크트리)$/.test(flat)) return 'linktree';
+    if(/^(linkfly|링크플라이)$/.test(flat)) return 'linkfly';
+    if(/^(direct|directlink|직접|직접접속)$/.test(flat)) return 'direct';
+    var m = /^(?:insta|instagram|ig)[\s._:-]+(.+)$/.exec(raw.toLowerCase());
+    if(m && statSrcSlug(m[1])) return 'ig_' + statSrcSlug(m[1]);
+    var s = statSrcSlug(raw);
+    if(s) return 'ig_' + s;
     return 'etc';
   }
   function statSrcHost(h){
@@ -143,6 +161,9 @@
     if(/(^|\.)instagram\.com$|(^|\.)instagr\.am$|(^|\.)ig\.me$/.test(h)) return 'insta';
     if(/(^|\.)kakao\.com$|(^|\.)kakao\.co\.kr$|(^|\.)kakaocorp\.com$|(^|\.)kakao\.link$|(^|\.)kakaotalk\.com$/.test(h)) return 'kakao';
     if(/(^|\.)naver\.com$|(^|\.)naver\.me$|(^|\.)naver\.co\.kr$/.test(h)) return 'naver';
+    if(/(^|\.)google\.com$|(^|\.)google\.co\.kr$|(^|\.)googleusercontent\.com$|(^|\.)google\.([a-z]{2,3}\.[a-z]{2})$/.test(h)) return 'google';
+    if(/(^|\.)linktr\.ee$|(^|\.)linktree\.com$/.test(h)) return 'linktree';
+    if(/(^|\.)linkfly\.to$/.test(h)) return 'linkfly';
     return '';
   }
   /* 판별 순서: ① 링크 파라미터 → ② 앱 UA → ③ referrer → ④ 직접 방문 */

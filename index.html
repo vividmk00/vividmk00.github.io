@@ -538,9 +538,6 @@ footer .copy{margin-top:34px;padding-top:18px;border-top:1px solid var(--line-so
   .season .chip.holiday-chip .hol-word,.season .chip.holiday-chip .hn-cat{display:none}
   .season-hint{grid-column:1/-1;justify-self:center;align-self:center}
 }
-@media(max-width:340px){
-  .is-form input::placeholder{font-size:10.5px;letter-spacing:-.01em}
-}
 
 /* ---------------- 최근 본 상품 ---------------- */
 .recent{padding:15px 0 2px;border-bottom:1px solid var(--line-soft)}
@@ -655,6 +652,10 @@ footer .copy{margin-top:34px;padding-top:18px;border-top:1px solid var(--line-so
 .is-form .is-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5}
 .is-form input{flex:1;min-width:0;height:100%;border:0;background:none;outline:0;font-family:inherit;font-size:12.5px;font-weight:300;letter-spacing:.01em;color:var(--ink);padding:0 2px;border-radius:0}
 .is-form input::placeholder{color:#b2b2b2;font-weight:300;font-size:11.5px;letter-spacing:0}
+/* 2026-12-13: 320px 화면에서 placeholder 가 잘리지 않게 — 기본(11.5px) 규칙 뒤에 두어야 340px 이하에서 10.5px 이 적용된다 */
+@media(max-width:340px){
+  .is-form input::placeholder{font-size:10.5px;letter-spacing:-.01em}
+}
 .is-form input::-webkit-search-cancel-button,.is-form input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .is-clear{width:30px;height:34px;flex:none;display:none;place-items:center;color:#a8a8a8;font-size:13px;line-height:1}
 .is-clear.on{display:grid}
@@ -678,6 +679,24 @@ footer .copy{margin-top:34px;padding-top:18px;border-top:1px solid var(--line-so
 .today{max-width:1240px;margin:0 auto;padding:44px 0 8px}
 .today-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:0 20px 14px;border-bottom:1px solid var(--line)}
 .today-head h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:16px;letter-spacing:.3em;margin:0;font-weight:500;text-transform:uppercase}
+
+/* 2026-12-13 개선 #1: [TODAY UPDATE | BEST TOP 12] 탭 — 홈 첫 화면 같은 12칸 그리드를 탭으로 바꾼다. */
+.today-head .today-tabs{display:flex;align-items:center;gap:9px;min-width:0}
+.today-head .ttab{font-family:"Cormorant Garamond",Georgia,serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+  margin:0;padding:0 0 3px;font-weight:500;color:var(--muted);background:none;border:0;border-bottom:1px solid transparent;line-height:1.3;white-space:nowrap}
+.today-head .ttab.on{color:var(--accent);border-bottom-color:var(--gold)}
+.today-head .ttab-sep{color:var(--muted);opacity:.45;font-size:10px;line-height:1;transform:translateY(-1px)}
+@media(min-width:600px){ .today-head .ttab{font-size:16px;letter-spacing:.3em} .today-head .ttab-sep{font-size:13px} }
+@media(max-width:599px){ .today-head{flex-wrap:wrap;align-items:center;gap:6px 10px} .today-head .more{font-size:8.5px} }
+/* 순위 뱃지(1위~12위): 카드 좌상단. NEW 배지와 같은 자리라 BEST 에서는 NEW 대신 순위를 보여 준다. */
+.card .rank-badge{position:absolute;top:6px;left:6px;z-index:2;display:inline-flex;align-items:center;justify-content:center;
+  min-width:22px;height:20px;padding:0 5px;font-family:"Cormorant Garamond",Georgia,serif;font-size:11px;font-weight:700;
+  letter-spacing:.02em;line-height:1;background:var(--accent);color:#F7F2E7}
+body.admin-on .card .rank-badge{top:46px}
+/* BEST 를 처음 누른 뒤 집계하는 동안의 자리표시 12칸 (빈 화면 대신) */
+.best-sk{display:block;width:100%;aspect-ratio:3/4;background:var(--line-soft);animation:bskpulse 1.2s ease-in-out infinite alternate}
+.best-empty{grid-column:1/-1;padding:44px 16px;text-align:center;font-size:11px;line-height:1.8;color:var(--muted);letter-spacing:.02em}
+@keyframes bskpulse{from{opacity:.45}to{opacity:.85}}
 .today-head .more{font-size:9px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
 .today-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;padding:2px 0 0}
 .today-grid .card{border:0}
@@ -1183,7 +1202,11 @@ footer .f-kakao{background:var(--gold);color:#12271F}
 
   <section class="today" id="todaySec">
     <div class="today-head">
-      <h2>TODAY UPDATE</h2>
+      <div class="today-tabs" id="todayTabs" role="tablist" aria-label="홈 상품 보기">
+        <button type="button" class="ttab on" role="tab" aria-selected="true" data-ttab="today">TODAY UPDATE</button>
+        <span class="ttab-sep" aria-hidden="true">|</span>
+        <button type="button" class="ttab" role="tab" aria-selected="false" data-ttab="best">BEST TOP 12</button>
+      </div>
       <span class="more" id="todayDate">방금 업데이트</span>
     </div>
     <div class="today-grid" id="todayGrid"></div>
@@ -2112,9 +2135,14 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     try{ renderRecent(true); }catch(e){}
     if(todayItems.length){
       var tl = keepLive(todayItems);
-      if(tl.length !== todayItems.length){
+      var bl = bestItems ? keepLive(bestItems) : null;
+      if(tl.length !== todayItems.length || (bl && bestItems && bl.length !== bestItems.length)){
         todayItems = tl;
-        el('todayGrid').innerHTML = tl.map(function(p,i){ return cardHTML(p,i); }).join('');
+        if(bl){
+          if(bl.length >= 12) bestItems = bl;
+          else { bestItems = null; buildBest().then(function(){ if(TODAY_TAB === 'best') paintToday(); }); }
+        }
+        paintToday();
       }
     }
     if(state.items && state.items.length){
@@ -3213,10 +3241,9 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     return firstChunk().then(function(list){
       var news = keepLive(list).slice(0, 12);
       todayItems = news;
-      el('todayGrid').innerHTML = news.map(function(p,i){ return cardHTML(p,i); }).join('');
-      var t = news.length ? (news[0].t || 0) : 0;
-      var d = t ? new Date(t*1000) : null;
-      el('todayDate').textContent = d ? ((d.getMonth()+1)+'.'+d.getDate()+' 업데이트 · 최신순') : '최신순';
+      /* 2026-12-13 개선 #1: BEST TOP 12 를 12건이 안 될 때 채우는 데 같은 목록을 다시 쓰지 않는다 */
+      bestSeed = list;
+      paintToday();
       if(!todayBound){
         todayBound = true;
         el('todayGrid').addEventListener('click', function(e){
@@ -3258,7 +3285,154 @@ footer .f-kakao{background:var(--gold);color:#12271F}
       }
     }).catch(function(){});
   }
-  function todayById(id){ for(var i=0;i<todayItems.length;i++){ if(todayItems[i].i === id) return todayItems[i]; } var w = findLoaded(id); if(w) return w; for(var j=0;j<wish.length;j++){ if(wish[j].i === id) return wish[j]; } return null; }
+  function todayById(id){ var L = (TODAY_TAB === 'best' && bestItems) ? bestItems.concat(todayItems) : todayItems; for(var i=0;i<L.length;i++){ if(L[i].i === id) return L[i]; } var w = findLoaded(id); if(w) return w; for(var j=0;j<wish.length;j++){ if(wish[j].i === id) return wish[j]; } return null; }
+  /* ---------------- 2026-12-13 개선 #1: 홈 'BEST TOP 12' 랭킹 탭 ----------------
+     TODAY UPDATE 머리글을 [TODAY UPDATE | BEST TOP 12] 탭으로 바꾸고, BEST 를 누르면 같은 12칸 그리드에
+     인기 상품을 1위~12위 뱃지와 함께 보여 준다. 카드 누르기·찜 하트·관리자 버튼은 TODAY UPDATE 와 똑같이 동작한다.
+     순위 근거: 사이트 통계(MantleDB)의 누적 상품 조회수(p{상품번호}). 삭제 상품은 빼고,
+     조회 기록이 12건이 안 되는 사이트는 최신 상품으로 채워 항상 12칸이 빈틈없이 나오게 한다.
+     통계는 BEST 탭을 처음 누를 때 한 번만 읽는다 — 손님이 누르지 않으면 추가로 받는 것도 없다. */
+  var TODAY_TAB = 'today', bestItems = null, bestBusy = false, bestSeed = null;
+  function paintToday(){
+    var box = el('todayGrid'); if(!box) return;
+    var lab = el('todayDate');
+    if(TODAY_TAB === 'best'){
+      if(bestItems && bestItems.length){
+        box.innerHTML = bestItems.map(function(p,i){ return cardHTML(p,i,i+1); }).join('');
+        if(lab) lab.textContent = '누적 조회 인기순 · TOP 12';
+      } else if(bestItems){
+        box.innerHTML = '<div class="best-empty">인기 상품을 불러오지 못했어요.<br>BEST TOP 12 를 다시 눌러 주세요.</div>';
+        if(lab) lab.textContent = 'TOP 12';
+      } else {
+        var sk = '';
+        for(var s=0;s<12;s++) sk += '<i class="best-sk"></i>';
+        box.innerHTML = sk;
+        if(lab) lab.textContent = '인기 상품 집계 중…';
+      }
+      return;
+    }
+    box.innerHTML = todayItems.map(function(p,i){ return cardHTML(p,i); }).join('');
+    if(!lab) return;
+    var t = todayItems.length ? (todayItems[0].t || 0) : 0;
+    var d = t ? new Date(t*1000) : null;
+    lab.textContent = d ? ((d.getMonth()+1)+'.'+d.getDate()+' 업데이트 · 최신순') : '최신순';
+  }
+  function setTodayTab(tab){
+    if(tab !== 'best') tab = 'today';
+    /* 지난번 집계가 빈손으로 끝났으면 다시 누를 때 한 번 더 시도한다 */
+    if(tab === 'best' && bestItems && !bestItems.length) bestItems = null;
+    if(TODAY_TAB === tab && (tab !== 'best' || bestItems)) return;
+    TODAY_TAB = tab;
+    var wrap = el('todayTabs');
+    if(wrap){
+      var bs = wrap.querySelectorAll('[data-ttab]');
+      for(var i=0;i<bs.length;i++){
+        var on = bs[i].getAttribute('data-ttab') === tab;
+        bs[i].className = on ? 'ttab on' : 'ttab';
+        bs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      }
+    }
+    paintToday();
+    if(tab === 'best' && !bestItems) buildBest().then(function(){ if(TODAY_TAB === 'best') paintToday(); });
+  }
+  (function(){
+    var wrap = el('todayTabs');
+    if(!wrap) return;
+    wrap.addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('[data-ttab]') : null;
+      if(!b) return;
+      e.preventDefault();
+      setTodayTab(b.getAttribute('data-ttab'));
+    });
+  })();
+  /* BEST 12건이 모자랄 때 채우는 최신 목록 — 이미 받아 둔 첫 조각을 그대로 쓴다 */
+  function bestLatestList(){
+    if(bestSeed && bestSeed.length) return Promise.resolve(bestSeed);
+    if(typeof firstChunk === 'function') return firstChunk();
+    return fetchJSON('data/n/all-0.json');
+  }
+  /* 상품번호(게시번호) → 상품 객체. 위치 색인(data/pi)으로 그 상품이 든 청크 하나만 받는다. */
+  function bestByCode(code){
+    if(!code) return Promise.resolve(null);
+    return piLookup(code).then(function(loc){
+      if(!loc || !loc[0] || loc[1] == null) return null;
+      return chunkProducts(loc[0], loc[1]).then(function(all){
+        for(var k in all){
+          if(!Object.prototype.hasOwnProperty.call(all, k)) continue;
+          var q = all[k];
+          if(!q) continue;
+          if(String(q.d || '').trim() === code || q.i === code) return isDeleted(q) ? null : q;
+        }
+        return null;
+      });
+    }).catch(function(){ return null; });
+  }
+  function buildBest(){
+    if(bestBusy) return Promise.resolve(bestItems || []);
+    bestBusy = true;
+    return loadDeleted().catch(function(){}).then(function(){
+      return statRead(STAT_NS).catch(function(){ return {}; });
+    }).then(function(stats){
+      var ranked = statRank(stats || {}), cand = [], seen = {}, i, c;
+      for(i=0;i<ranked.length && cand.length<40;i++){
+        c = String(ranked[i].code || '').replace(/[^0-9A-Za-z_-]/g, '');
+        if(!c || seen[c] || DEL[c]) continue;
+        seen[c] = 1;
+        cand.push({ code: c, v: ranked[i].n });
+      }
+      var found = [], gotI = {}, idx = 0, busy = 0;
+      function keep(p, v){
+        if(!p || !p.i || gotI[p.i]) return;
+        gotI[p.i] = 1;
+        found.push({ p: p, v: v, t: p.t || 0 });
+      }
+      return new Promise(function(resolve){
+        function pump(){
+          if(found.length >= 16 || idx >= cand.length){
+            if(busy === 0) resolve(found);
+            return;
+          }
+          while(busy < 4 && idx < cand.length && found.length < 16){
+            (function(cd){
+              busy++;
+              bestByCode(cd.code).then(function(p){ busy--; keep(p, cd.v); pump(); },
+                                       function(){ busy--; pump(); });
+            })(cand[idx++]);
+          }
+        }
+        pump();
+      });
+    }).then(function(found){
+      found.sort(function(a,b){ return (b.v - a.v) || (b.t - a.t); });
+      var pick = found.slice(0, 12);
+      if(pick.length >= 12){
+        bestItems = pick.map(function(it){ return it.p; });
+        return bestItems;
+      }
+      return bestLatestList().then(function(list){
+        var have = {}, out = [];
+        pick.forEach(function(it){ out.push(it.p); if(it.p.i) have[it.p.i] = 1; if(it.p.d) have[String(it.p.d)] = 1; });
+        keepLive(list || []).forEach(function(p){
+          if(out.length >= 12 || !p || !p.i) return;
+          if(have[p.i] || (p.d && have[String(p.d)])) return;
+          have[p.i] = 1; if(p.d) have[String(p.d)] = 1;
+          out.push(p);
+        });
+        bestItems = out.slice(0, 12);
+        return bestItems;
+      });
+    }).catch(function(){
+      /* 통계·위치 색인이 모두 실패해도 빈 화면 대신 최신 상품 12칸으로 채운다 */
+      if(bestItems && bestItems.length) return bestItems;
+      return bestLatestList().then(function(list){
+        bestItems = keepLive(list || []).slice(0, 12);
+        return bestItems;
+      }).catch(function(){
+        bestItems = bestItems || [];
+        return bestItems;
+      });
+    }).then(function(r){ bestBusy = false; return r; });
+  }
   function railCard(p){
     return '<button class="rail-card" data-id="'+esc(p.i)+'">'+
       '<div class="ph"><img loading="lazy" decoding="async" alt="'+esc(p.n)+'" src="'+esc(thumb(covOf(p)))+'" onload="this.classList.add(\'loaded\')"></div>'+
@@ -4331,7 +4505,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     if(i < 6) return 'loading="eager"';
     return 'loading="lazy"';
   }
-  function cardHTML(p, i){
+  function cardHTML(p, i, rank){
     if(p && p.i && p.m && p.m.length) VS_CARDS[String(p.i)] = p;
     var n = (p.m || []).length;
     /* 2026-12-02 개선 #6: 같은 이름의 상품을 카드에서 구분할 수 있게
@@ -4346,7 +4520,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     return '<button class="card'+(SEL_MODE && SEL[selKey(p.i, p.d)] ? ' sel-on' : '')+'" data-id="'+esc(p.i)+'" style="animation-delay:'+Math.min(i*12,180)+'ms">'+
       '<div class="thumb">'+
         '<img '+imgLoadAttrs(i)+' decoding="async" alt="'+esc(p.n)+'" src="'+esc(thumb(covOf(p)))+'" onload="this.classList.add(\'loaded\')" onerror="retryImg(this)">'+
-        (isNewProduct(p) ? '<span class="new-badge">NEW</span>' : '')+
+        (rank ? '<span class="rank-badge">'+rank+'</span>' : (isNewProduct(p) ? '<span class="new-badge">NEW</span>' : ''))+
         '<span class="brand-badge">'+esc(p.b||'')+'</span>'+
         vsCardNav(p)+(n>1 ? '<span class="thumb-count"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h11v11H4z" opacity=".55"/><path d="M9 9h11v11H9z"/></svg>'+n+'</span>' : '')+
         (ADMIN ? '<span class="adm-del" data-del="'+esc(p.i)+'" role="button" aria-label="삭제">삭제</span>'+
@@ -6418,9 +6592,14 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     STAT_LQ = STAT_LQ.then(fire, fire);
     return STAT_LQ;
   }
-  /* ---------------- 유입 경로 (src_*) : 세션당 1번 판별 ---------------- */
-  var STAT_SRC_ORDER = ['src_insta', 'src_kakao', 'src_naver', 'src_direct', 'src_etc'];
-  var STAT_SRC_LABELS = { src_insta:'인스타그램', src_kakao:'카카오톡', src_naver:'네이버', src_direct:'직접·링크', src_etc:'기타' };
+  /* ---------------- 유입 경로 (src_*) : 세션당 1번 판별 ----------------
+     플랫폼: src_insta(이름표 없는 인스타) · src_kakao · src_naver · src_google · src_linktree · src_linkfly · src_direct · src_etc
+     인스타 계정별: 지은님이 계정마다 프로필 링크에 ?from=계정이름 을 다르게 붙이면 src_ig_<계정> 으로 따로 쌓인다.
+     (예: ?from=ohharinroom · ?from=ig_ohharinroom · ?utm_source=ohharinroom → 모두 src_ig_ohharinroom) */
+  var STAT_SRC_ORDER = ['src_insta', 'src_kakao', 'src_naver', 'src_google', 'src_linktree', 'src_linkfly', 'src_direct', 'src_etc'];
+  var STAT_SRC_LABELS = { src_insta:'인스타그램', src_kakao:'카카오톡', src_naver:'네이버', src_google:'구글',
+                          src_linktree:'링크트리', src_linkfly:'링크플라이', src_direct:'직접·링크', src_etc:'기타' };
+  var STAT_SRC_NOTE = '인스타 계정별로 보려면 계정마다 프로필 링크 주소 뒤에 ?from=계정이름 을 붙여 주세요. 예: vividmk00.github.io/?from=ohharinroom (이름표가 없으면 인스타그램으로만 쌓입니다)';
   var STAT_LOC_ORDER = ['loc_seoul','loc_busan','loc_daegu','loc_incheon','loc_gwangju','loc_daejeon','loc_ulsan','loc_sejong',
                         'loc_gyeonggi','loc_gangwon','loc_chungbuk','loc_chungnam','loc_jeonbuk','loc_jeonnam',
                         'loc_gyeongbuk','loc_gyeongnam','loc_jeju','loc_kr_etc','loc_abroad'];
@@ -6436,13 +6615,29 @@ footer .f-kakao{background:var(--gold);color:#12271F}
       return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
     }catch(e){ return ''; }
   }
-  /* ?from=insta · ?utm_source=kakao 같은 지정값을 표준 키로 바꾼다. 모르는 값은 기타. */
+  /* 이름표를 키에 넣을 수 있게 소문자 영숫자만 남긴다(한글·공백·기호는 떨어짐). */
+  function statSrcSlug(v, max){
+    return String(v || '').toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9]/g, '').slice(0, max || 24);
+  }
+  /* ?from=insta · ?utm_source=kakao 같은 지정값을 표준 키로 바꾼다.
+     ① 플랫폼 이름은 고정 키, ② ig_·insta_·instagram: 처럼 앞에 인스타를 붙이면 뒤를 계정 이름으로,
+     ③ 그 밖의 이름표는 그대로 인스타 계정 이름표로 본다(지은님이 계정마다 링크에 다는 이름).
+     한글만 있는 이름표처럼 키로 쓸 글자가 없으면 기타. */
   function statSrcNorm(v){
-    v = String(v || '').toLowerCase().replace(/[\s._-]+/g, '');
-    if(!v) return '';
-    if(/^(insta|instagram|ig|instastory|instareels|reels|릴스|인스타|인스타그램)$/.test(v)) return 'insta';
-    if(/^(kakao|kakaotalk|kakaostory|katalk|카톡|카카오|카카오톡)$/.test(v)) return 'kakao';
-    if(/^(naver|naverblog|blognaver|네이버|네이버블로그)$/.test(v)) return 'naver';
+    var raw = String(v || '').trim();
+    if(!raw) return '';
+    var flat = raw.toLowerCase().replace(/[\s._-]+/g, '');
+    if(/^(insta|instagram|ig|instastory|instareels|reel|reels|릴스|인스타|인스타그램)$/.test(flat)) return 'insta';
+    if(/^(kakao|kakaotalk|kakaostory|katalk|카톡|카카오|카카오톡)$/.test(flat)) return 'kakao';
+    if(/^(naver|naverblog|blognaver|네이버|네이버블로그)$/.test(flat)) return 'naver';
+    if(/^(google|googlesearch|구글)$/.test(flat)) return 'google';
+    if(/^(linktree|linktr|링크트리)$/.test(flat)) return 'linktree';
+    if(/^(linkfly|링크플라이)$/.test(flat)) return 'linkfly';
+    if(/^(direct|directlink|직접|직접접속)$/.test(flat)) return 'direct';
+    var m = /^(?:insta|instagram|ig)[\s._:-]+(.+)$/.exec(raw.toLowerCase());
+    if(m && statSrcSlug(m[1])) return 'ig_' + statSrcSlug(m[1]);
+    var s = statSrcSlug(raw);
+    if(s) return 'ig_' + s;
     return 'etc';
   }
   /* 이전 페이지 도메인으로 유입 경로를 판별한다. */
@@ -6452,6 +6647,9 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     if(/(^|\.)instagram\.com$|(^|\.)instagr\.am$|(^|\.)ig\.me$/.test(h)) return 'insta';
     if(/(^|\.)kakao\.com$|(^|\.)kakao\.co\.kr$|(^|\.)kakaocorp\.com$|(^|\.)kakao\.link$|(^|\.)kakaotalk\.com$/.test(h)) return 'kakao';
     if(/(^|\.)naver\.com$|(^|\.)naver\.me$|(^|\.)naver\.co\.kr$/.test(h)) return 'naver';
+    if(/(^|\.)google\.com$|(^|\.)google\.co\.kr$|(^|\.)googleusercontent\.com$|(^|\.)google\.([a-z]{2,3}\.[a-z]{2})$/.test(h)) return 'google';
+    if(/(^|\.)linktr\.ee$|(^|\.)linktree\.com$/.test(h)) return 'linktree';
+    if(/(^|\.)linkfly\.to$/.test(h)) return 'linkfly';
     return '';
   }
   /* 판별 순서: ① 링크 파라미터 → ② 앱 UA → ③ referrer → ④ 직접 방문 */
@@ -6692,7 +6890,54 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     }
     return h + '</div>';
   }
-  /* 유입 경로·접속 지역: 항목별 오늘/누적 수치를 막대로 보여 준다. */
+  /* 유입 경로: 플랫폼 줄과 인스타 계정 이름표(src_ig_*)를 한 목록에 모아 오늘·누적 방문 수와
+     방문자 대비 비율을 함께 보여 준다. 이름표가 없는 인스타 방문은 '인스타그램' 한 줄로만 쌓인다. */
+  function statSrcLabel(key){
+    if(STAT_SRC_LABELS[key]) return STAT_SRC_LABELS[key];
+    if(key.indexOf('src_ig_') === 0) return '@' + key.slice(7);
+    return key.replace(/^src_/, '');
+  }
+  function statSrcRows(day, all){
+    var rows = [], seen = {}, i, k;
+    function add(key){
+      if(!key || seen[key]) return;
+      seen[key] = 1;
+      var d = Number(day[key]) || 0, a = Number(all[key]) || 0;
+      if(!d && !a) return;
+      var ord = STAT_SRC_ORDER.indexOf(key);
+      rows.push({ label: statSrcLabel(key), d: d, a: a, ord: ord < 0 ? 99 : ord });
+    }
+    for(i=0;i<STAT_SRC_ORDER.length;i++) add(STAT_SRC_ORDER[i]);
+    for(k in day){ if(k.indexOf('src_') === 0) add(k); }
+    for(k in all){ if(k.indexOf('src_') === 0) add(k); }
+    rows.sort(function(x, y){ return (y.d - x.d) || (y.a - x.a) || (x.ord - y.ord) || (x.label < y.label ? -1 : (x.label > y.label ? 1 : 0)); });
+    return rows;
+  }
+  /* 방문자 수 대비 비율. 0.5% 미만은 '<1%' 로 본다. */
+  function statPctText(n, total){
+    if(!n || !total) return '-';
+    var p = n / total * 100;
+    if(p > 0 && p < 1) return '<1%';
+    return Math.round(p) + '%';
+  }
+  function statSrcHTML(day, all){
+    var rows = statSrcRows(day, all || {});
+    if(!rows.length) return '';
+    var dv = Number(day.visitors) || 0, av = Number(all.visitors) || 0;
+    var max = 0, i, h;
+    for(i=0;i<rows.length;i++){ if(rows[i].d > max) max = rows[i].d; }
+    h = '<div class="sb-bars"><div class="sb-bh"><span class="sb-lb"></span><span class="sb-bhl"></span>'+
+        '<span class="sb-bhd">오늘</span><span class="sb-bha">누적</span></div>';
+    for(i=0;i<rows.length;i++){
+      var w = (max && rows[i].d) ? Math.max(4, Math.round(rows[i].d / max * 100)) : 0;
+      h += '<div class="sb-row"><span class="sb-lb" title="' + esc(rows[i].label) + '">' + esc(rows[i].label) + '</span>'+
+             '<span class="sb-track"><span class="sb-fill" style="width:' + w + '%"></span></span>'+
+             '<span class="sb-td">' + statNum(rows[i].d) + '<span class="sb-pc">' + esc(statPctText(rows[i].d, dv)) + '</span></span>'+
+             '<span class="sb-ta">' + statNum(rows[i].a) + '<span class="sb-pc">' + esc(statPctText(rows[i].a, av)) + '</span></span></div>';
+    }
+    return h + '</div>';
+  }
+  /* 접속 지역: 항목별 오늘/누적 수치를 막대로 보여 준다. */
   function statBarHTML(keys, labels, day, all){
     var rows = [], i, k, d, a, max = 0;
     for(i=0;i<keys.length;i++){
@@ -6725,11 +6970,12 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     var day = STAT_LAST.day || {}, all = STAT_LAST.all || {};
     if(sub) sub.textContent = '오늘 ' + STAT_DAYKEY.slice(4,6) + '/' + STAT_DAYKEY.slice(6,8) + ' 방문 ' + statNum(day.visitors) + '명 · 누적 ' + statNum(all.visitors) + '명';
     if(body){
-      var srcBars = statBarHTML(STAT_SRC_ORDER, STAT_SRC_LABELS, day, all);
+      var srcBars = statSrcHTML(day, all);
       var locBars = statBarHTML(STAT_LOC_ORDER, STAT_LOC_LABELS, day, all);
       var logList = statLogList(STAT_LAST.log || {});
       body.innerHTML =
-          statSectionHTML('유입 경로', srcBars) +
+          statSectionHTML('유입 경로', (srcBars || '<div class="sb-empty">아직 기록이 없습니다.</div>') +
+            '<div class="sb-note">' + esc(STAT_SRC_NOTE) + '</div>') +
           statSectionHTML('접속 지역 (시/도)', (locBars || '<div class="sb-empty">아직 기록이 없습니다.</div>') +
             '<div class="sb-note">' + esc(STAT_LOC_NOTE) + '</div>') +
           statSectionHTML('오늘 시간별 본 상품' + (logList.length ? ' (' + statNum(logList.length) + '건)' : ''), statLogHTML(logList)) +
@@ -6939,15 +7185,16 @@ footer .f-kakao{background:var(--gold);color:#12271F}
       '#stBox .sb-bh{display:flex;align-items:center;gap:8px;padding:0 0 4px;font-size:9.5px;letter-spacing:.08em;color:#b5b5b5}'+
       '#stBox .sb-bh .sb-lb{color:transparent}'+
       '#stBox .sb-bhl{flex:1 1 auto}'+
-      '#stBox .sb-bhd{flex:none;width:40px;text-align:right}'+
-      '#stBox .sb-bha{flex:none;width:44px;text-align:right}'+
+      '#stBox .sb-bhd{flex:none;width:48px;text-align:right}'+
+      '#stBox .sb-bha{flex:none;width:54px;text-align:right}'+
       '#stBox .sb-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f5f5f5;font-size:12px}'+
       '#stBox .sb-bars .sb-row:last-child{border-bottom:0}'+
-      '#stBox .sb-lb{flex:none;width:72px;font-size:12px;font-weight:600;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+      '#stBox .sb-lb{flex:0 1 92px;min-width:58px;font-size:12px;font-weight:600;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
       '#stBox .sb-track{flex:1 1 auto;height:6px;border-radius:3px;background:#f1f1f1;overflow:hidden}'+
       '#stBox .sb-fill{display:block;height:100%;border-radius:3px;background:#d9b64a}'+
-      '#stBox .sb-td{flex:none;width:40px;text-align:right;font-size:11.5px;color:#1f8a5b;font-weight:700}'+
-      '#stBox .sb-ta{flex:none;width:44px;text-align:right;font-size:11px;color:#8c8c8c}'+
+      '#stBox .sb-td{flex:none;width:48px;text-align:right;font-size:11.5px;color:#1f8a5b;font-weight:700;line-height:1.15}'+
+      '#stBox .sb-ta{flex:none;width:54px;text-align:right;font-size:11px;color:#8c8c8c;line-height:1.15}'+
+      '#stBox .sb-pc{display:block;font:400 9px/1.15 system-ui,sans-serif;color:#b3b3b3;margin-top:2px;letter-spacing:0}'+
       '#stBox .sb-note{margin:9px 0 2px;font-size:10.5px;color:#a8a8a8;line-height:1.55}'+
       '#stBox .sb-log{margin:0 2px;max-height:280px;overflow:auto;-webkit-overflow-scrolling:touch;border-top:1px solid #f6f6f6}'+
       '#stBox .sb-log a{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 6px;border-bottom:1px solid #f6f6f6;color:#111;text-decoration:none}'+
