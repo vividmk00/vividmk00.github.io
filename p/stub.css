@@ -28,3 +28,20 @@ footer{border-top:1px solid #E2D9C6;background:#FFFCF4;padding:26px 0;margin-top
 .links{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}
 .links a{border:1px solid #E4DED2;padding:8px 11px;color:#14261F;text-decoration:none}
 .links a:hover{border-color:#C0A469;color:#0B4A3A}
+
+/* 상품 기록 본문 — 2026-12-13 소장 기록·실측·소재·스타일링 (디자인은 그대로, 본문만 보강) */
+.pn{margin:34px 0 0;border-top:1px solid #E2D9C6;padding-top:6px}
+.pn-b{padding:20px 0 4px;border-bottom:1px solid #EFE7D6}
+.pn h2{font-family:Georgia,"Times New Roman",serif;font-size:15px;letter-spacing:.1em;color:#0B4A3A;margin:0 0 10px;font-weight:600}
+.pn p{font-size:13.5px;line-height:1.95;color:#3A4A40;margin:0 0 11px}
+.pn p:last-child{margin-bottom:6px}
+.desc p{margin:0 0 9px}
+.desc p:last-child{margin-bottom:0}
+.pn-ask{background:#FFFCF4;border:1px solid #E2D9C6;padding:18px;margin:20px 0 0}
+.pn-ask h2{font-size:13px;margin-bottom:8px}
+.pn-ask > p{font-size:12.5px}
+.pn-ask ol{margin:0 0 10px;padding-left:20px;font-size:13px;line-height:1.9;color:#3A4A40}
+.pn-ask li{margin-bottom:5px}
+.pn-gl{margin:0}
+.pn-gl a{color:#0B4A3A;border-bottom:1px solid #C0A469;font-size:12.5px}
+@media(min-width:760px){.pn-b{padding:24px 0 8px}.pn p{font-size:14px}}

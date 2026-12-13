@@ -626,6 +626,8 @@ footer .copy{margin-top:34px;padding-top:18px;border-top:1px solid var(--line-so
 .topnote .tn-dot{width:4px;height:4px;border-radius:50%;background:var(--kakao-bg);flex:none}
 .topnote .tn-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74vw;font-weight:300}
 .topnote .tn-a{flex:none;color:var(--kakao-bg);font-weight:700;font-size:10px;letter-spacing:.08em}
+/* 2026-12-13: 320px대 소형 화면에서 새 공지 문구가 '…'로 잘리지 않게 (1번 b2c32fb5) */
+@media(max-width:340px){.topnote{padding:0 8px;gap:6px;font-size:9.5px;letter-spacing:0}}
 .catmenu{display:flex;gap:20px;justify-content:center;align-items:center;padding:13px 16px;background:#fff;
   border-bottom:1px solid var(--line-soft);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .catmenu::-webkit-scrollbar{display:none}
@@ -1275,7 +1277,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
         </a>
       </div>
     </div>
-    <div class="f-links" style="margin-top:26px;font-size:11px;letter-spacing:.08em"><a href="/browse/" style="color:#F7F2E7;border-bottom:1px solid rgba(247,242,231,.4);padding-bottom:3px">전체 상품 목록</a></div>
+    <div class="f-links" style="margin-top:26px;font-size:11px;letter-spacing:.08em"><a href="/browse/" style="color:#F7F2E7;border-bottom:1px solid rgba(247,242,231,.4);padding-bottom:3px">전체 상품 목록</a> <span style="color:rgba(247,242,231,.3);padding:0 6px">·</span> <a href="/guide/" style="color:#F7F2E7;border-bottom:1px solid rgba(247,242,231,.4);padding-bottom:3px">아카이브 안내 · 실측 기준표</a></div>
     <div class="copy">본 사이트의 상품 이미지·정보는 실제 판매 상품을 안내하기 위한 자료입니다.<br>재고·가격·사이즈는 카카오톡으로 문의해 주세요. © VELVET ARCHIVE</div>
   </div>
 </footer>
