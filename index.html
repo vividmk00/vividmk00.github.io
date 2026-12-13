@@ -3371,6 +3371,8 @@ footer .f-kakao{background:var(--gold);color:#12271F}
     if(bestBusy) return Promise.resolve(bestItems || []);
     bestBusy = true;
     return loadDeleted().catch(function(){}).then(function(){
+      /* 2026-12-13: ?notrack=1·?test=1·?admin=1 (집계 제외) 화면에서는 통계 서버를 건드리지 않는다 */
+      if(!STAT_LIVE) return {};
       return statRead(STAT_NS).catch(function(){ return {}; });
     }).then(function(stats){
       var ranked = statRank(stats || {}), cand = [], seen = {}, i, c;
