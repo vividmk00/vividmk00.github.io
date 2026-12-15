@@ -221,7 +221,52 @@
     if(window.requestIdleCallback) requestIdleCallback(fn, {timeout: 1800});
     else setTimeout(fn, 500);
   }
-  function start(){ if(pid) lookupDeleted(pid); loadNew(); }
+  /* 2026-12-15 개선 (1번 8031cfa2b 동기화): 살아 있는 상품이면 상세로 보내고, 아니면 지금처럼 정리 안내를 채운다.
+     위치 색인에는 지운 상품 번호도 남아 있을 수 있어, 청크를 한 번 더 읽어 그 상품이 있는지 확인한 뒤 넘긴다. */
+  var PI_SHARD = {};
+  var imul32 = Math.imul || function(a, b){
+    var ah = (a >>> 16) & 0xffff, al = a & 0xffff, bh = (b >>> 16) & 0xffff, bl = b & 0xffff;
+    return ((al * bl + (((ah * bl + al * bh) << 16) >>> 0)) | 0);
+  };
+  function piHash(s){
+    var enc = encodeURIComponent(String(s || '')), h = 2166136261, i, b;
+    for(i=0;i<enc.length;i++){
+      if(enc.charAt(i) === '%'){ b = parseInt(enc.substr(i+1,2),16); i += 2; }
+      else b = enc.charCodeAt(i);
+      h ^= b; h = (imul32(h, 16777619) >>> 0);
+    }
+    return h % 64;
+  }
+  function piShard(key){
+    var n = piHash(key);
+    if(!PI_SHARD[n]){
+      PI_SHARD[n] = fetch('/data/pi/' + n + '.json', {cache:'force-cache'}).then(function(r){
+        if(!r.ok) throw 0; return r.json();
+      }).then(function(o){ return o || {}; }).catch(function(){ return {}; });
+    }
+    return PI_SHARD[n];
+  }
+  function verifyAlive(loc, id){
+    if(!loc || !loc[0] || loc[1] == null){ lookupDeleted(id); return; }
+    fetch('/data/c/' + loc[0] + '-' + loc[1] + '.json', {cache:'force-cache'}).then(function(r){
+      if(!r.ok) throw 0; return r.json();
+    }).then(function(list){
+      list = list || [];
+      for(var i=0;i<list.length;i++){
+        var q = list[i] || {};
+        if(String(q.i) === String(id)){ location.replace('/#/p/' + encodeURIComponent(q.i)); return; }
+      }
+      lookupDeleted(id);
+    }).catch(function(){ lookupDeleted(id); });
+  }
+  function routeProduct(id){
+    piShard(id).then(function(m){
+      var loc = (m && m[id]) || null;
+      if(loc){ verifyAlive(loc, id); return; }
+      lookupDeleted(id);
+    }).catch(function(){ lookupDeleted(id); });
+  }
+  function start(){ if(pid) routeProduct(pid); loadNew(); }
   if(document.readyState === 'complete') later(start);
   else window.addEventListener('load', function(){ later(start); });
 })();
