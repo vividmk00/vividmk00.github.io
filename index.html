@@ -146,8 +146,12 @@ a{color:inherit;text-decoration:none}
 .drawer .kakao-line svg{width:15px;height:15px}
 
 /* ---------------- search panel ---------------- */
+/* 2026-12-18 개선 #1: 검색 결과 창이 폰 화면을 끝까지 채운다.
+   (전에는 .sp-res 가 화면의 62%에서 끊겨 아래 238px 이 비었고 그 틈으로 밑의 상품 그리드가 보였다.)
+   검색창을 세로 flex 로 두고 결과 영역을 남는 높이 전부(flex:1)로 늘린다 — 디자인·배색 변화 없음. */
 .sp{position:fixed;top:0;left:0;right:0;z-index:82;background:#fff;transform:translateY(-102%);transition:transform .26s cubic-bezier(.22,.61,.36,1);
-  padding:12px 18px 16px;border-bottom:1px solid var(--line)}
+  padding:12px 18px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;
+  height:100vh;height:100dvh;overflow:hidden}
 .sp.on{transform:translateY(0)}
 .sp-row{display:flex;align-items:center;gap:10px}
 .sp input{flex:1;border:0;border-bottom:1px solid var(--ink);background:none;outline:0;padding:11px 2px;font-size:14px;font-family:inherit;letter-spacing:.02em;border-radius:0}
@@ -157,7 +161,20 @@ a{color:inherit;text-decoration:none}
 /* 2026-12-16 개선 #6: 320~375px 좁은 폰에서 검색창 닫기(X) 버튼이 화면 밖으로 밀리지 않게 */
 .sp input{min-width:0}
 @media(max-width:400px){.sp{padding-left:12px;padding-right:12px}.sp-row{gap:8px}}
-.sp-res{max-height:62vh;overflow-y:auto;margin-top:10px}
+.sp-res{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:10px;padding-bottom:4px}
+/* 2026-12-18 개선 #2: 검색창을 열었을 때 비어 있던 자리에 최근 검색어·인기 검색어 칩을 보여 준다.
+   인기 검색어는 홈 'POPULAR' 칩(#isKeys)의 낱말을 그대로 쓰고, 최근 검색어는 손님이 찾은 말을 5개까지 남긴다. */
+.sp-sug{padding:14px 2px 6px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sp-sug .sg-sec + .sg-sec{margin-top:18px}
+.sp-sug .sg-h{font-size:11px;letter-spacing:.16em;color:var(--muted);margin:0 0 10px}
+.sp-sug .sg-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sp-sug button.sg{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid var(--line);background:#fff;color:var(--ink);
+  font-size:13px;font-weight:300;letter-spacing:.01em;line-height:1.2}
+.sp-sug button.sg:active{border-color:var(--accent);background:var(--accent-soft)}
+.sp-sug button.sg.pop{border-color:rgba(192,164,105,.55);color:var(--accent)}
+.sp-sug button.sg.pop:active{border-color:var(--gold);background:var(--accent-soft)}
+.sp-sug button.sg .x{display:inline-block;font-size:12px;line-height:1;color:var(--muted);padding:2px 1px 2px 3px}
+.sp-sug button.sg .x:active{color:#D9BE86}
 .sp-hint{font-size:11px;color:var(--muted);padding:12px 2px}
 
 /* ---------------- hero ---------------- */
@@ -358,6 +375,16 @@ body.admin-on .card .new-badge{top:46px}
 .srow .heart.on{color:#b4574e}
 .srow .heart:active{background:#faf9f7}
 @media(min-width:900px){ .srow{padding:12px 40px} .srow .st{width:72px;height:72px} .srow .sn{font-size:13.5px} .srow .heart:hover{color:#8a8a8a} .srow .heart.on:hover{color:#b4574e} }
+/* 2026-12-18 개선 #3: PC(넓은 화면) 검색 결과 '목록'을 2단으로 — 한 화면에 6줄에서 12줄로.
+   썸네일 72px·상품번호 12px·브랜드 10.5px(12-17에 키운 값)는 그대로 두고 배치만 바꾼다.
+   휴대폰(390px 등)은 지금처럼 1단. 줄 사이 세로 구분선 하나로 두 단을 나눈다.
+   검색 결과 맨 아래 '사진으로 찾기' 카드(.sfind-wrap)·[더 보기](.search-more)는 .grid 직계라 전체 폭 그대로. */
+@media(min-width:900px){
+  .grid > .srows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .grid > .srows > .srow{padding:12px 22px;min-width:0}
+  .grid > .srows > .srow:nth-child(odd){border-right:1px solid var(--line-soft)}
+  .grid > .srows > .srow:last-child:nth-child(odd){border-right:0}
+}
 .grid > .search-more{grid-column:1/-1}
 /* 2026-12-14 개선 #1: 검색 결과 사진 보기 — 모바일 2열 / PC 4열 카드. 안쪽은 목록(.grid)과 같은 카드 모양이라
    사진·브랜드 배지·이름·상품번호가 그대로 보인다. 목록 보기(.srows)는 손대지 않는다. */
@@ -1272,6 +1299,70 @@ body.promo-open .mbar{display:none}
   .today{padding:12px 0 8px}
   .today-head{padding:0 20px 10px}
 }
+
+/* ===== 2026-12-18 개선안 3가지 (지은님 "123 다" 승인) =====
+   ① 상세 상단 돋보기  ② 검색 결과 끝·0건 '사진으로 찾아드려요' 카톡 카드
+   ③ 사이즈 버튼 시인성 + '카톡 친구 추가하면 1만원 할인' 안내 클릭
+   색은 이 사이트의 테마 변수(--paper·--line·--accent·--gold·--ink·--muted)만 쓴다. */
+
+/* ① 상세 상단 돋보기 — 검색창(.sp)이 상세(z90)·하단 카톡바(z95)보다 위에 뜨게 한다 */
+.sp.over-detail{z-index:120;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.d-hdr #dSearch{color:var(--ink)}
+
+/* ② 검색 결과 맨 아래·0건에 붙는 카톡 카드 — 일반 피드 목록에는 넣지 않는다 */
+.grid > .sfind-wrap{grid-column:1/-1;display:block}
+.sfind{display:flex;align-items:center;gap:13px;margin:22px 20px 28px;padding:15px 16px;
+  background:var(--accent-soft);border:1px solid rgba(192,164,105,.45);border-left:3px solid var(--gold);
+  text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent;
+  transition:border-color .15s,background .15s}
+.sfind:hover{border-color:var(--gold);background:#F3EDE1}
+.sfind .sfi{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(192,164,105,.14);border:1px solid rgba(192,164,105,.5);color:var(--gold)}
+.sfind .sfi svg{width:20px;height:20px;fill:currentColor}
+.sfind .sfb{flex:1;min-width:0}
+.sfind .sft{display:block;font-size:12.5px;font-weight:600;color:var(--ink);letter-spacing:.01em}
+.sfind .sfd{display:block;margin-top:5px;font-size:10.5px;line-height:1.7;color:var(--muted);font-weight:300}
+.sfind .sfa{flex:none;white-space:nowrap;font-size:9.5px;font-weight:700;letter-spacing:.1em;
+  color:var(--kakao);background:var(--kakao-bg);padding:9px 12px}
+.empty .sfind{margin:20px auto 0;max-width:460px;text-align:left}
+@media(min-width:900px){ .sfind{margin:26px 40px 34px} }
+@media(max-width:420px){
+  .sfind{gap:10px;padding:13px 12px}
+  .sfind .sft{font-size:11.5px}
+  .sfind .sfd{font-size:10px}
+  .sfind .sfa{font-size:9px;padding:8px 9px;letter-spacing:.04em}
+}
+/* 상세 상단 버튼이 늘어난 만큼(돋보기 + 수정·이동·삭제), 좁은 폰에서도 한 줄에 들어가게 한다.
+   지은님은 관리자 화면을 폰으로도 보므로 넘쳐서 버튼이 잘리면 안 된다. */
+@media(max-width:520px){
+  body.admin-on .d-hdr .ic{width:36px}
+  body.admin-on .d-hdr .logo{font-size:15px;letter-spacing:.18em}
+}
+@media(max-width:400px){
+  body.admin-on .d-hdr .logo{display:none}
+}
+
+/* ③-1 사이즈 선택 — 어두운 바탕에 묻히지 않게 금색 테두리·밝은 바탕·굵은 글씨 */
+.vs-pick{border-color:rgba(192,164,105,.42);background:var(--accent-soft)}
+.vs-pick .vs-t{color:var(--accent);font-weight:600}
+.vs-pick .vs-sub{color:var(--muted)}
+.vs-chip{min-height:44px;padding:0 17px;border:1px solid rgba(192,164,105,.62);background:#212129;
+  color:#F4EFE4;font-size:13px;font-weight:600;letter-spacing:.04em;box-shadow:0 1px 2px rgba(0,0,0,.45)}
+.vs-chip:hover{border-color:var(--gold);background:var(--accent-soft);color:var(--ink)}
+.vs-chip:active{border-color:var(--gold);background:var(--accent-soft)}
+.vs-chip.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700;
+  box-shadow:0 0 0 2px rgba(192,164,105,.32)}
+
+/* ③-2 '카톡 친구 추가하면 1만원 할인' 안내 — 누를 수 있는 버튼으로 */
+.d-note{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  font-family:inherit;text-align:left;cursor:pointer;border:1px solid rgba(192,164,105,.5);background:var(--accent-soft);
+  transition:border-color .15s,background .15s}
+.d-note .dn-t{min-width:0;line-height:1.75}
+.d-note .dn-a{flex:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  font-size:9.5px;font-weight:700;letter-spacing:.06em;color:var(--gold)}
+.d-note .dn-a svg{width:11px;height:11px;stroke-width:2.2}
+.d-note:hover,.d-note:focus-visible{outline:0;border-color:var(--gold);background:#F1E9D9}
+.d-note:active{background:#EDE3D0}
 </style>
 </head>
 <body>
@@ -1316,6 +1407,8 @@ body.promo-open .mbar{display:none}
     <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="브랜드·상품명·초성 검색 (예: 샤넬, ㅅㄴ)">
     <button class="sp-close" id="spClose" aria-label="검색 닫기">✕</button>
   </div>
+  <!-- 2026-12-18 개선 #2: 검색어를 넣기 전에 보이는 인기 검색어·최근 검색어 (검색어를 넣으면 숨김) -->
+  <div class="sp-sug" id="spSug"></div>
   <div class="sp-res" id="spRes"></div>
 </div>
 
@@ -2190,7 +2283,7 @@ body.promo-open .mbar{display:none}
     var i = wishIdx(p.i);
     if(i >= 0){ wish.splice(i,1); showToast('찜에서 뺐습니다'); }
     else {
-      wish.unshift({i:p.i, n:p.n, b:p.b, c:p.c, x:p.x, d:p.d, s:p.s, z:p.z, k:p.k, t:p.t || 0, m:(p.m||[]).slice(0,12)});
+      wish.unshift({i:p.i, n:p.n, b:p.b, c:p.c, x:p.x, d:p.d, s:p.s, z:p.z, k:p.k, t:p.t || 0, v:catVer(), m:(p.m||[]).slice(0,12)});
       /* 2026-12-11 개선 #7: 담은 뒤 바로 찜 목록으로 갈 수 있게 토스트에 바로가기를 붙인다 */
       showToast('찜한 상품에 담았습니다', '찜 목록 보기 →', function(){ goWish(); });
     }
@@ -2264,7 +2357,7 @@ body.promo-open .mbar{display:none}
   }
   function recentRecord(p){
     if(!p || !p.i) return;
-    var rec = { i:String(p.i), n:p.n || '', b:p.b || '', d:p.d || '', t:covOf(p) };
+    var rec = { i:String(p.i), n:p.n || '', b:p.b || '', d:p.d || '', t:covOf(p), v:catVer() };
     recent = recent.filter(function(r){ return String(r.i) !== rec.i; });
     recent.unshift(rec);
     saveRecent();
@@ -2312,6 +2405,77 @@ body.promo-open .mbar{display:none}
   }
   loadRecent();
 
+  /* ---------------- 2026-12-18 개선 #2 ----------------
+     최근 본 상품·찜 목록은 담을 때의 이름·번호를브라우저에 저장해 두고 그대로 그려서,
+     표기가 정정돼도(몽클레르→몽클레어, 켈리 당스→켈리 단스) 옛 이름이 남고, 지운 상품은 눌러도
+     열리지 않았다. 화면을 다 그린 뒤 카탈로그 색인(data/s-*.json)에서 같은 상품을 다시 찾아
+     최신 이름·브랜드·상품번호로 바꿔 저장하고, 지금 데이터에 없는 상품은 목록에서 뺀다.
+     · 색인이 전부(meta.total 과 같은 수) 받아졌을 때만 '없는 상품'으로 판단한다 — 일부 파일이
+       실패한 경우에 정상 상품까지 지우지 않게. (찾아진 상품의 이름 갱신은 그때도 한다)
+     · 확인한 항목에는 카탈로그 버전(meta.updated)을 적어 두어, 다음 업데이트 전에는 다시 받지 않는다.
+     · 삭제 목록(deleted.json)에 올라온 상품은 예전처럼 바로 뺀다. */
+  var CAT_FIX_BUSY = false;
+  function catVer(){ return String((META && META.updated) || ''); }
+  function catSetRec(o, e, ver){
+    o.n = e.n || '';
+    o.b = e.b || '';
+    o.d = e.d || '';
+    if(e.c) o.c = e.c;
+    if(e.x) o.x = e.x;
+    o.v = ver;
+  }
+  function catDrop(list, ids){
+    if(!ids.length) return list;
+    return list.filter(function(o){ return ids.indexOf(String(o && o.i)) < 0; });
+  }
+  /* force=true 면 모바일 데이터 절약 설정(saveData)도 무시하고 받는다(찜 목록을 열었을 때) */
+  function catRefreshStored(force){
+    if(CAT_FIX_BUSY || !META) return;
+    var ver = catVer(); if(!ver) return;
+    if(!force){ try{ if(navigator.connection && navigator.connection.saveData) return; }catch(e){} }
+    var todo = [], seen = {};
+    function add(o){
+      if(!o || !o.i) return;
+      if(String(o.v || '') === ver) return;      /* 이번 카탈로그에서 이미 확인한 상품 */
+      var id = String(o.i);
+      if(seen[id]) return; seen[id] = 1; todo.push(o);
+    }
+    recent.forEach(add); wish.forEach(add);
+    if(!todo.length) return;
+    CAT_FIX_BUSY = true;
+    loadSearchIndex().then(function(arr){
+      arr = arr || [];
+      var idx = {}, i, e;
+      for(i=0;i<arr.length;i++){ e = arr[i]; if(e && e.i != null) idx[String(e.i)] = e; }
+      var total = (META && META.total) || 0;
+      var complete = !total || arr.length >= total;
+      var gone = [], touched = false;
+      for(i=0;i<todo.length;i++){
+        var o = todo[i], id = String(o.i), hit = idx[id];
+        if(hit){
+          if(DEL[String(hit.d || '').trim()]){ gone.push(id); touched = true; continue; }
+          catSetRec(o, hit, ver);           /* 옛 이름·브랜드·옛 번호를 현재 값으로 */
+          touched = true;
+        } else if(complete){
+          gone.push(id); touched = true;     /* 색인은 전부 받았는데 없다 = 지금 데이터에 없는 상품 */
+        }
+      }
+      if(!touched) return;
+      if(gone.length){
+        recent = catDrop(recent, gone);
+        wish = catDrop(wish, gone);
+        recentSig = null;
+      }
+      saveRecent(); saveWish();
+      try{ renderRecent(true); }catch(e1){}
+      if(state.mode === 'wish'){
+        state.items = wishShown();
+        setCatCount(state.items.length);
+        renderWishList();
+      }
+    }).catch(function(){}).then(function(){ CAT_FIX_BUSY = false; });
+  }
+
   /* ---------------- boot ----------------
      2026-12-03 개선 #3: 첫 화면이 삭제기록을 기다리지 않는다.
      삭제 목록과 meta 를 동시에 요청하고, 화면은 meta 가 오는 즉시 그린다.
@@ -2348,6 +2512,8 @@ body.promo-open .mbar{display:none}
     openFromHash();
     hashBoot = true;
     if(linkEntry) setTimeout(loadRails, 2600); else loadRails();
+    /* 2026-12-18 개선 #2: 첫 화면을 다 그린 뒤, 최근 본 상품·찜 목록의 옛 이름/없는 상품을 정리한다 */
+    setTimeout(function(){ try{ catRefreshStored(); }catch(e){} }, 2200);
   }).catch(function(){
     grid.innerHTML = '<div class="empty"><div class="big">연결이 잠시 끊겼어요</div>' +
       '<p>상품 목록을 불러오지 못했습니다.<br>잠시 후 다시 시도해 주세요.</p>' +
@@ -2407,6 +2573,9 @@ body.promo-open .mbar{display:none}
       g.cats.forEach(function(slug){
         var c = CATS[slug];
         if(!c) return;
+        /* 2026-12-18 개선 #3: 상품 0개인 브랜드는 왼쪽 메뉴에 그리지 않는다
+           (12/16 브랜드 칩에서 빈 브랜드를 숨긴 것과 같은 규칙 · 누르면 빈 화면이 나오던 21줄) */
+        if(!(c.count > 0)) return;
         html += '<a class="dl" href="#" data-cat="'+esc(slug)+'" data-group="'+esc(g.label)+'"><span>'+esc(c.label)+'</span><span class="n">'+c.count.toLocaleString('en-US')+'</span></a>';
       });
       html += '</div>';
@@ -2431,6 +2600,7 @@ body.promo-open .mbar{display:none}
         g.cats.forEach(function(slug){
           var c = CATS[slug];
           if(!c) return;
+          if(!(c.count > 0)) return;   /* 2026-12-18 개선 #3: 상품 0개 브랜드는 메뉴에서 숨김 */
           html += '<a class="dl" href="#" data-cat="'+esc(slug)+'" data-group="'+esc(g.label)+'"><span>'+esc(c.label)+'</span><span class="n">'+c.count.toLocaleString('en-US')+'</span></a>';
         });
         html += '</div>';
@@ -2500,8 +2670,95 @@ body.promo-open .mbar{display:none}
   }
 
   /* ---------------- search ---------------- */
-  function openSearch(){ el('searchPanel').classList.add('on'); setTimeout(function(){ input.focus(); }, 240); }
-  function closeSearch(){ el('searchPanel').classList.remove('on'); }
+  /* ---------------- 2026-12-18 개선 #2: 검색창 안의 인기 검색어 · 최근 검색어 ----------------
+     돋보기를 열었을 때 빈 화면 대신 홈의 POPULAR 낱말과 손님이 찾은 말을 보여 준다.
+     새 데이터는 없다 — 인기 검색어는 홈 칩(#isKeys)의 data-q 를 그대로 읽고,
+     최근 검색어만 이 브라우저(localStorage)에 5개까지 남긴다(개별 ✕ 삭제). */
+  var QKEY = 'vivid_recentq_v1', recentQ = [], spSug = el('spSug');
+  function loadRecentQ(){
+    try{ recentQ = JSON.parse(localStorage.getItem(QKEY) || '[]') || []; }catch(e){ recentQ = []; }
+    if(!recentQ || typeof recentQ.length !== 'number') recentQ = [];
+    recentQ = recentQ.filter(function(q){ return typeof q === 'string' && q.replace(/\s+/g, ''); }).slice(0, 5);
+  }
+  function saveRecentQ(){ try{ localStorage.setItem(QKEY, JSON.stringify(recentQ)); }catch(e){} }
+  /* 손님이 실제로 찾은 말만 남긴다 — 같은 말은 반복하지 않고 맨 앞으로, 최대 5개 */
+  function pushRecentQ(q){
+    q = String(q || '').replace(/\s+/g, ' ').trim();
+    if(!q) return;
+    recentQ = [q].concat(recentQ.filter(function(x){ return x !== q; })).slice(0, 5);
+    saveRecentQ();
+  }
+  function popularKeys(){
+    var out = [];
+    var box = el('isKeys');
+    if(box) box.querySelectorAll('button[data-q]').forEach(function(b){
+      var q = (b.getAttribute('data-q') || '').trim();
+      if(q && out.indexOf(q) < 0) out.push(q);
+    });
+    return out;
+  }
+  function renderSug(){
+    if(!spSug) return;
+    var html = '';
+    if(recentQ.length){
+      html += '<div class="sg-sec"><div class="sg-h">최근 검색어</div><div class="sg-chips">';
+      recentQ.forEach(function(q, i){
+        html += '<button type="button" class="sg" data-rq="'+esc(q)+'">'+esc(q)+
+                '<span class="x" data-rx="'+i+'" role="button" aria-label="'+esc(q)+' 삭제">✕</span></button>';
+      });
+      html += '</div></div>';
+    }
+    var pop = popularKeys();
+    if(pop.length){
+      html += '<div class="sg-sec"><div class="sg-h">인기 검색어</div><div class="sg-chips">';
+      pop.forEach(function(q){ html += '<button type="button" class="sg pop" data-pq="'+esc(q)+'">'+esc(q)+'</button>'; });
+      html += '</div></div>';
+    }
+    spSug.innerHTML = html;
+  }
+  function showSug(on){ if(spSug) spSug.style.display = on ? '' : 'none'; }
+  loadRecentQ();
+  if(spSug){
+    spSug.addEventListener('click', function(e){
+      var del = e.target.closest('[data-rx]');
+      if(del){
+        e.preventDefault(); e.stopPropagation();
+        recentQ.splice(parseInt(del.getAttribute('data-rx'), 10) || 0, 1);
+        saveRecentQ(); renderSug();
+        return;
+      }
+      var b = e.target.closest('button[data-rq],button[data-pq]');
+      if(!b) return;
+      var q = b.getAttribute('data-rq') || b.getAttribute('data-pq') || '';
+      if(!q) return;
+      input.value = q;
+      pushRecentQ(q);
+      showSug(false);
+      runSearch(q);
+    });
+  }
+  /* 2026-12-18 개선 #1: 상세 화면 상단 돋보기에서도 같은 검색창을 연다.
+     상세(z90)·하단 카톡바(z95)보다 위에 뜨도록 over-detail 을 붙인다. */
+  function openSearch(overDetail){
+    var sp = el('searchPanel');
+    /* 이벤트 객체가 그대로 들어오는 호출(상단 검색 버튼)을 상세용으로 오해하지 않게 true 만 본다 */
+    if(sp) sp.classList.toggle('over-detail', overDetail === true);
+    if(sp) sp.classList.add('on');
+    /* 2026-12-18 개선 #2: 검색어가 비어 있으면 인기·최근 검색어를 보여 준다 */
+    if(input && input.value.trim()) showSug(false); else { renderSug(); showSug(true); }
+    setTimeout(function(){ input.focus(); }, 240);
+  }
+  function closeSearch(){
+    var sp = el('searchPanel');
+    if(!sp) return;
+    sp.classList.remove('on');
+    sp.classList.remove('over-detail');
+    /* 2026-12-18 개선 #2: 검색창을 닫으면 입력칸·결과를 비운다 — 다시 열었을 때
+       지난번 검색어가 남아 인기·최근 검색어가 가려지지 않게 한다. */
+    if(input && input.value) input.value = '';
+    if(spRes) spRes.innerHTML = '';
+    showSug(true);
+  }
   el('searchBtn').addEventListener('click', openSearch);
   el('spClose').addEventListener('click', closeSearch);
 
@@ -2515,6 +2772,7 @@ body.promo-open .mbar{display:none}
     q = (q || '').trim();
     if(!q){ if(isInput) isInput.focus(); return; }
     if(isInput && isInput.value !== q){ isInput.value = q; isSync(); }
+    pushRecentQ(q);   /* 2026-12-18 개선 #2: 홈 검색창에서 찾은 말도 최근 검색어에 남긴다 */
     closeDrawer(); closeSearch();
     try{ if(detail && !detail.hidden) closeDetail(); }catch(err){}
     if(!noHash) setSearchHash(q);
@@ -2771,11 +3029,34 @@ body.promo-open .mbar{display:none}
   input.addEventListener('input', function(){
     clearTimeout(searchTimer);
     var q = input.value.trim();
-    if(!q){ spRes.innerHTML = '<div class="sp-hint">브랜드명·상품명·초성(예: ㅅㄴ)으로 찾을 수 있습니다.</div>'; return; }
+    if(!q){
+      /* 2026-12-18 개선 #2: 검색어를 지우면 다시 인기·최근 검색어로 돌아간다 */
+      renderSug(); showSug(true);
+      spRes.innerHTML = '<div class="sp-hint">브랜드명·상품명·초성(예: ㅅㄴ)으로 찾을 수 있습니다.</div>';
+      return;
+    }
+    showSug(false);
     searchTimer = setTimeout(function(){ runSearch(q); }, 170);
   });
   input.addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ var q = input.value.trim(); if(q){ closeSearch(); inlineSearch(q); } }
+    if(e.key === 'Enter'){
+      var q = input.value.trim();
+      if(!q) return;
+      pushRecentQ(q);   /* 2026-12-18 개선 #2: 엔터로 찾은 말은 최근 검색어에 남긴다 */
+      /* 2026-12-18 개선 #1: 상세 화면에서 연 검색은 상세를 확실히 닫고 결과 목록으로 간다.
+         ( closeDetail 은 pushedId 가 있으면 history.back() 에 맡기는데, 바로 뒤에 검색 주소를
+           pushState 해서 돌아가기가 취소되면 상세가 화면에 남는 경우가 있었다. ) */
+      if(detail && !detail.hidden){
+        pushedId = null;
+        hideDetail();
+        var h = location.hash || '';
+        if(h.indexOf('#/p/') === 0){
+          try{ history.replaceState(null, '', location.pathname + location.search); }catch(err){}
+        }
+      }
+      closeSearch();
+      inlineSearch(q);
+    }
   });
 
   /* 자동완성 드롭다운도 개수 상한 없이 매칭된 상품 전량을 보여준다(2026-12-01 지은님 "응").
@@ -2901,6 +3182,34 @@ body.promo-open .mbar{display:none}
     if(shown >= total) return total.toLocaleString('en-US') + '개 전체 표시';
     return total.toLocaleString('en-US') + '개 중 ' + shown.toLocaleString('en-US') + '개 표시';
   }
+  /* 2026-12-18 개선 #2: 검색 결과 맨 아래 '사진으로 상품 찾기' 카톡 카드.
+     검색으로 원하는 상품을 못 찾은 손님이 홈까지 올라가지 않고 바로 카톡으로 사진을 보낼 수 있게 한다.
+     검색 모드에서만 그리고, 일반 피드·카테고리 목록에는 넣지 않는다. */
+  function sFindCardHTML(){
+    return '<a class="sfind" href="#" data-kk target="_blank" rel="noopener noreferrer">'+
+      '<span class="sfi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.9 3 2.8 6.2 2.8 10.2c0 2.5 1.6 4.7 4.1 6.2l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.4.1.9.1 1.3.1 5.1 0 9.2-3.2 9.2-7.5S17.1 3 12 3z"/></svg></span>'+
+      '<span class="sfb">'+
+        '<span class="sft">사진으로 상품 찾기</span>'+
+        '<span class="sfd">찾으시는 상품이 없으시면 사진을 카카오톡으로 보내주세요.<br>최상급으로 바로 찾아드립니다.</span>'+
+      '</span>'+
+      '<span class="sfa">카톡 문의</span>'+
+    '</a>';
+  }
+  function showSearchFindCard(){
+    var card = document.getElementById('sFindCard');
+    if(!card){
+      card = document.createElement('div');
+      card.id = 'sFindCard';
+      card.className = 'sfind-wrap';
+      card.innerHTML = sFindCardHTML();
+    }
+    if(card.parentNode !== grid) grid.appendChild(card);
+    card.style.display = 'block';
+  }
+  function hideSearchFindCard(){
+    var card = document.getElementById('sFindCard');
+    if(card) card.style.display = 'none';
+  }
   function renderSearchMore(){
     var wrap = document.getElementById('searchMore');
     if(!wrap){
@@ -2912,8 +3221,10 @@ body.promo-open .mbar{display:none}
     if(searchShown >= searchHits.length){
       wrap.innerHTML = ''; wrap.style.display = 'none';
       sentinel.style.display = 'none';
+      showSearchFindCard();   /* 2026-12-18 개선 #2: 결과를 끝까지 다 보여 준 뒤 카톡 카드 */
       return;
     }
+    hideSearchFindCard();
     wrap.style.display = 'flex';
     if(!wrap.querySelector('[data-more]')){
       wrap.innerHTML = '<button type="button" class="more-btn" data-more="1">더 보기<span class="n">'+
@@ -3025,7 +3336,7 @@ body.promo-open .mbar{display:none}
       grid.innerHTML = '<div class="empty"><div class="big">No items</div><p>'+
         (searchAll.length ? '이 조건에 맞는 상품이 없습니다.<br>위의 필터를 해제하거나 다른 카테고리를 눌러 보세요.'
                           : '조건에 맞는 상품이 없습니다.<br>다른 브랜드나 키워드로 찾아보세요.')+'</p>'+
-        '<a class="kakao-cta" href="#" data-kk target="_blank" rel="noopener noreferrer">찾는 상품 문의하기</a></div>';
+        sFindCardHTML()+'</div>';
       sentinel.style.display = 'none';
       return;
     }
@@ -5139,6 +5450,15 @@ body.promo-open .mbar{display:none}
       state.page++;
       if(state.sort === 'old') list = list.slice().reverse();
       appendCards(list);
+      /* 2026-12-18 개선 #3: 왼쪽 메뉴에서 숨긴 0개 브랜드에 주소(#/c/브랜드)로 직접 들어온 경우
+         사진 없는 빈 화면 대신 “준비 중” 안내를 한 줄 보여 준다(끝 청크까지 비었을 때만). */
+      if(reqMode === 'cat' && !state.items.length && state.page >= chunkCount()){
+        state.done = true; state.busy = false; sentinel.style.display = 'none';
+        grid.innerHTML = '<div class="empty"><div class="big">준비 중</div><p>' +
+          esc(state.brand || (CATS[state.cat] ? CATS[state.cat].label : '') || '이 브랜드') +
+          ' 상품을 준비하고 있습니다.<br>다른 브랜드나 카테고리를 둘러봐 주세요.</p></div>';
+        return;
+      }
       state.busy = false;
       if(!state.done && sentinel.getBoundingClientRect().top < window.innerHeight + 700) loadNext();
     }).catch(function(){
@@ -5336,6 +5656,7 @@ body.promo-open .mbar{display:none}
     setCatCount(wish.length);
     sentinel.style.display = 'none';
     renderWishList();
+    catRefreshStored(true);   /* 2026-12-18 개선 #2: 찜 목록을 열면 저장된 옛 이름·없는 상품을 바로 정리 */
     updateLine();
   }
   /* ---------------- 찜한 상품 한꺼번에 카톡 문의 ----------------
@@ -6267,6 +6588,10 @@ body.promo-open .mbar{display:none}
         (ADMIN ? '<button class="ic adm-edit-ic" id="dEdit" aria-label="게시글 수정">수정</button>'+
                  '<button class="ic adm-move-ic" id="dMove" aria-label="게시판 이동">이동</button>'+
                  '<button class="ic adm-del-ic" id="dDel" aria-label="게시글 삭제">삭제</button>' : '')+
+        /* 2026-12-18 개선 #1: 인스타 등에서 상품 링크로 바로 들어온 손님이 홈으로 나가지 않고
+           다른 상품을 찾을 수 있게, 상단 오른쪽(공유·찜 왼쪽)에 돋보기를 둔다. */
+        '<button class="ic" id="dSearch" aria-label="상품 검색" title="상품 검색">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>'+
         '<button class="ic" id="dCopy" aria-label="상품 링크 복사" title="상품 링크 복사">'+
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.2 13.8a4 4 0 0 0 5.66 0l2.3-2.3a4 4 0 0 0-5.66-5.66l-1.1 1.1"/><path d="M13.8 10.2a4 4 0 0 0-5.66 0l-2.3 2.3a4 4 0 0 0 5.66 5.66l1.1-1.1"/></svg></button>'+
         '<button class="ic" id="dHeart" data-wish="'+esc(p.i)+'" aria-label="찜하기" style="color:'+(w?'#c1534b':'inherit')+'">'+
@@ -6315,9 +6640,12 @@ body.promo-open .mbar{display:none}
       '</div>'+
       /* 2026-12-16 개선 #4·#5: 카톡 문의 줄에 '친구 추가 1만원 할인'을 넣고, 오픈톡으로 넘어가면
          복사한 문의 문구가 사라지므로 상세 화면 안에 문의 문구 카드와 [문의 문구 복사]를 둔다. */
-      '<div class="d-note">'+
-        '<b>카톡 친구 추가하면 1만원 할인</b> · 사진 함께 문의해 주세요'+
-      '</div>'+
+      /* 2026-12-18 개선 #3: 안내 박스를 눌러도 아무 반응이 없어 할인·문의로 이어지지 않았다.
+         누를 수 있는 버튼으로 바꾸고, 아래 bindDetail 에서 [카톡 문의]와 같은 동작을 건다. */
+      '<button type="button" class="d-note" id="dNote" aria-label="카톡 친구 추가하고 1만원 할인 받기 — 카톡 문의">'+
+        '<span class="dn-t"><b>카톡 친구 추가하면 1만원 할인</b> · 사진 함께 문의해 주세요</span>'+
+        '<span class="dn-a">카톡 문의<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5l7 7-7 7"/></svg></span>'+
+      '</button>'+
       '<div class="d-ask" id="dAsk">'+
         '<span class="d-ask-lb">전달할 상품 문의 문구</span>'+
         '<p class="d-ask-t" id="dAskText">'+esc(askMessage(p))+'</p>'+
@@ -6423,6 +6751,10 @@ body.promo-open .mbar{display:none}
     }, {passive:true});
 
     el('dBack').addEventListener('click', closeDetail);
+    /* 2026-12-18 개선 #1: 상세 상단 돋보기 → 같은 검색창을 상세 위에 띄운다.
+       검색어를 넣고 실행하면 inlineSearch 가 상세를 닫고 결과 목록을 보여 준다. */
+    var dsearch = el('dSearch');
+    if(dsearch) dsearch.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); openSearch(true); });
     vsBindPick();
     /* 2026-12-06 지은님: 상세 화면에서도 삼선(≡)으로 전체 카테고리 드로어를 연다 */
     var dmenu = el('dMenu');
@@ -6584,7 +6916,9 @@ body.promo-open .mbar{display:none}
        지은님이 카톡으로 받으면 번호로 검색할 필요 없이 링크만 누르면 그 상품 페이지가 열린다. */
     /* 2026-12-10 개선 #1: 카톡 문의를 누르면 '상품번호·상품명'이 들어간 문의 문구가 함께 복사된다.
        (지은님 2026-12-01 "상품번호 말고 링크로 이어지게" — 링크도 둘째 줄로 함께 담는다.) */
-    el('askBtn').addEventListener('click', function(){
+    /* 2026-12-18 개선 #3: [카톡 문의]와 '1만원 할인' 안내 박스가 같은 동작을 쓰도록 하나로 묶는다
+       (문의 문구 복사 → 카톡 페이지 열기) */
+    function kakaoAskProduct(){
       var text = askMessage(p);
       copyText(text, function(ok){
         if(ok){
@@ -6595,7 +6929,10 @@ body.promo-open .mbar{display:none}
         if(IS_MOBILE && ok) kakaoReturnAt = Date.now();
         openKakao();
       });
-    });
+    }
+    el('askBtn').addEventListener('click', kakaoAskProduct);
+    var dnote = el('dNote');
+    if(dnote) dnote.addEventListener('click', function(e){ e.preventDefault(); kakaoAskProduct(); });
     /* 2026-12-16 개선 #5: 상세 안 문의 문구 카드에서도 같은 문구를 다시 복사할 수 있게 */
     var dAskCopy = el('dAskCopy');
     if(dAskCopy) dAskCopy.addEventListener('click', function(){
