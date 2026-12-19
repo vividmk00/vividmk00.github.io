@@ -11,3 +11,4 @@ Sitemap: https://raw.githubusercontent.com/vividmk00/vividmk00.github.io/main/si
 Sitemap: https://raw.githubusercontent.com/vividmk00/vividmk00.github.io/main/sitemap-7.xml
 Sitemap: https://raw.githubusercontent.com/vividmk00/vividmk00.github.io/main/sitemap-browse.xml
 Sitemap: https://vividmk00.github.io/sitemap-collection.xml
+Sitemap: https://vividmk00.github.io/sitemap-m.xml
