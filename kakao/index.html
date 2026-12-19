@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>벨벳 아카이브 문의하기 | VELVET ARCHIVE</title>
+<meta name="description" content="벨벳 아카이브 카카오톡 문의 페이지">
+<!-- 검색 노출 제외 -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="naverbot" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="벨벳 아카이브 문의하기 | VELVET ARCHIVE">
+<meta property="og:description" content="카카오톡 아이디를 복사하고 친구 추가로 문의해 주세요.">
+<meta property="og:url" content="https://vividmk00.github.io/kakao/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23121212'/%3E%3Ctext x='32' y='45' font-family='Georgia' font-size='38' fill='%23c0a469' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+  :root{
+    --ink:#121212;
+    --ink-soft:#3d3d3d;
+    --muted:#8d8d8d;
+    --line:#eaeaea;
+    --soft:#f7f6f3;
+    --accent:#9a7c54;
+    --gold:#c0a469;
+    --kakao:#3c1e1e;
+    --kakao-bg:#fee500;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:#fff;
+    color:var(--ink);
+    font-family:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    letter-spacing:-.005em;
+    line-height:1.5;
+    word-break:keep-all;
+    min-height:100vh;
+    min-height:-webkit-fill-available;
+    padding:
+      calc(28px + env(safe-area-inset-top,0px))
+      calc(22px + env(safe-area-inset-right,0px))
+      calc(28px + env(safe-area-inset-bottom,0px))
+      calc(22px + env(safe-area-inset-left,0px));
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+  }
+  .wrap{width:100%;max-width:400px;padding-top:14px;}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  a{color:inherit;text-decoration:none;}
+
+  /* ── header ── */
+  .brand{
+    font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+    font-size:16px;
+    letter-spacing:.42em;
+    text-indent:.42em;
+    text-transform:uppercase;
+    color:var(--ink);
+    font-weight:500;
+    margin:0 0 18px;
+    text-align:center;
+  }
+  .brand::after{
+    content:"";
+    display:block;
+    width:26px;height:1px;
+    background:var(--gold);
+    margin:12px auto 0;
+  }
+  h1{
+    margin:0;
+    font-size:26px;
+    line-height:1.32;
+    font-weight:700;
+    letter-spacing:-.035em;
+    text-align:center;
+  }
+  .lead{
+    margin:12px 0 0;
+    font-size:13.5px;
+    line-height:1.7;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+
+  /* ── 친구추가 1만원 할인 배너 ── */
+  .offer{
+    margin:24px 0 0;
+    padding:20px 16px 18px;
+    border-radius:18px;
+    background:var(--ink);
+    color:#fff;
+    text-align:center;
+    box-shadow:0 8px 22px rgba(18,18,18,.16);
+  }
+  .offer-label{
+    display:inline-block;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.22em;
+    text-indent:.22em;
+    color:rgba(255,255,255,.55);
+  }
+  .offer-main{
+    margin:8px 0 0;
+    font-size:27px;
+    line-height:1.3;
+    font-weight:800;
+    letter-spacing:-.045em;
+    word-break:keep-all;
+  }
+  .offer-main em{
+    font-style:normal;
+    display:inline-block;
+    margin:2px 0 2px 2px;
+    padding:1px 9px 3px;
+    border-radius:10px;
+    background:var(--kakao-bg);
+    color:var(--ink);
+    font-size:30px;
+    font-weight:800;
+    letter-spacing:-.025em;
+    vertical-align:middle;
+  }
+  .offer-sub{
+    margin:9px 0 0;
+    font-size:12px;
+    line-height:1.55;
+    color:rgba(255,255,255,.66);
+    word-break:keep-all;
+  }
+
+  /* ── 전달받은 문의 문구 카드 (?m=) ── */
+  .msgcard{
+    margin:22px 0 0;
+    border:1px solid #e3e3e3;
+    border-left:3px solid var(--ink);
+    border-radius:14px;
+    background:#fff;
+    padding:16px 16px 15px;
+  }
+  .msgcard[hidden]{display:none;}
+  .msglabel{
+    display:block;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.18em;
+    color:var(--muted);
+  }
+  .msgtext{
+    margin:9px 0 0;
+    font-size:14px;
+    line-height:1.62;
+    color:var(--ink);
+    font-weight:600;
+    white-space:pre-wrap;
+    word-break:break-word;
+    -webkit-user-select:all;
+    user-select:all;
+  }
+  .msghint{
+    margin:10px 0 0;
+    font-size:11.5px;
+    line-height:1.6;
+    color:var(--muted);
+  }
+  .btn.msgcopy{
+    margin-top:12px;
+    padding:13px 16px;
+    background:#fff;
+    color:var(--ink);
+    border:1px solid var(--ink);
+    border-radius:12px;
+    font-weight:700;
+    font-size:14px;
+  }
+  .btn.msgcopy:active{background:var(--soft);}
+
+  /* ── id card ── */
+  .idcard{
+    margin:26px 0 0;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:var(--soft);
+    padding:20px 18px 18px;
+    text-align:center;
+  }
+  .idlabel{
+    display:block;
+    font-size:11px;
+    letter-spacing:.18em;
+    color:var(--muted);
+    font-weight:600;
+  }
+  .idvalue{
+    display:block;
+    margin-top:9px;
+    font-family:"Noto Sans KR",sans-serif;
+    font-size:33px;
+    line-height:1.15;
+    font-weight:700;
+    letter-spacing:.11em;
+    color:var(--ink);
+    font-variant-numeric:tabular-nums;
+    -webkit-user-select:all;
+    user-select:all;
+    word-break:break-all;
+  }
+  .idhint{
+    display:block;
+    margin-top:8px;
+    font-size:11.5px;
+    color:var(--muted);
+    letter-spacing:-.01em;
+  }
+
+  /* ── buttons ── */
+  .btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    border:0;
+    border-radius:12px;
+    font-family:inherit;
+    font-size:16px;
+    font-weight:700;
+    letter-spacing:-.02em;
+    cursor:pointer;
+    text-decoration:none;
+    -webkit-appearance:none;
+    appearance:none;
+    transition:transform .12s ease, background-color .16s ease, opacity .16s ease;
+  }
+  .btn:active{transform:scale(.985);}
+  .btn:focus{outline:none;}
+  .btn:focus-visible{outline:2px solid #121212;outline-offset:3px;border-radius:14px;}
+  .cta{
+    margin-top:16px;
+    padding:18px 16px;
+    background:var(--kakao-bg);
+    color:var(--kakao);
+    box-shadow:0 6px 18px rgba(18,18,18,.14);
+  }
+  .cta svg{width:19px;height:19px;flex:0 0 auto;}
+  .ghost{
+    margin-top:9px;
+    padding:15px 16px;
+    background:#fff;
+    color:var(--ink);
+    border:1px solid #dcdcdc;
+    font-weight:600;
+    font-size:14.5px;
+  }
+  .ghost:active{background:var(--soft);}
+
+  .note{
+    margin:12px 2px 0;
+    font-size:11.5px;
+    line-height:1.6;
+    color:var(--muted);
+    text-align:center;
+  }
+
+  /* ── showroom shortcut ── */
+  .showroom-box{
+    margin-top:26px;
+    padding-top:22px;
+    border-top:1px solid var(--line);
+    text-align:center;
+  }
+  .showroom-label{
+    display:block;
+    font-family:"Cormorant Garamond",Georgia,serif;
+    font-size:11px;
+    letter-spacing:.34em;
+    text-indent:.34em;
+    color:var(--accent);
+    font-weight:600;
+  }
+  .showroom-sub{
+    margin:7px 0 0;
+    font-size:12px;
+    line-height:1.55;
+    color:var(--muted);
+  }
+  .btn.showroom{
+    margin-top:12px;
+    padding:18px 16px;
+    background:var(--ink);
+    color:#fff;
+    box-shadow:0 6px 18px rgba(18,18,18,.16);
+  }
+  .btn.showroom svg{width:18px;height:18px;flex:0 0 auto;}
+
+  /* ── steps ── */
+  .stepsbox{margin-top:30px;border-top:1px solid var(--line);padding-top:24px;}
+  .stepstitle{
+    margin:0 0 4px;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.02em;
+    color:var(--ink);
+  }
+  ol.steps{
+    list-style:none;
+    margin:10px 0 0;
+    padding:0;
+  }
+  ol.steps li{
+    display:flex;
+    gap:12px;
+    padding:11px 0;
+    align-items:flex-start;
+  }
+  ol.steps li + li{border-top:1px solid #f4f4f4;}
+  ol.steps .num{
+    flex:0 0 auto;
+    width:21px;height:21px;
+    border-radius:50%;
+    background:var(--ink);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    line-height:21px;
+    text-align:center;
+    margin-top:1px;
+  }
+  ol.steps .txt{
+    font-size:13.5px;
+    line-height:1.6;
+    color:var(--ink-soft);
+  }
+  ol.steps .txt b{font-weight:700;color:var(--ink);}
+
+  /* ── QR ── */
+  .qrbox{
+    margin-top:26px;
+    border-top:1px solid var(--line);
+    padding-top:24px;
+    text-align:center;
+  }
+  .qrbox .stepstitle{display:block;}
+  .qrbox img{
+    width:150px;height:150px;
+    margin:12px auto 0;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:#fff;
+  }
+  .qrcap{
+    margin:10px 0 0;
+    font-size:11.5px;
+    line-height:1.6;
+    color:var(--muted);
+  }
+
+  footer{
+    margin-top:28px;
+    padding-bottom:6px;
+    text-align:center;
+    font-size:10.5px;
+    letter-spacing:.14em;
+    color:#b5b5b5;
+  }
+  footer .fserif{font-family:"Cormorant Garamond",Georgia,serif;letter-spacing:.3em;font-size:11px;}
+
+  /* ── toast ── */
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:calc(26px + env(safe-area-inset-bottom,0px));
+    transform:translate(-50%,14px);
+    width:calc(100% - 44px);
+    max-width:360px;
+    background:var(--ink);
+    color:#fff;
+    border-radius:12px;
+    padding:14px 16px;
+    font-size:13px;
+    line-height:1.5;
+    text-align:center;
+    font-weight:600;
+    letter-spacing:-.02em;
+    word-break:keep-all;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .22s ease, transform .22s ease;
+    z-index:50;
+    box-shadow:0 10px 28px rgba(0,0,0,.22);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast .chk{color:#9be3a8;margin-right:3px;}
+
+  @media (max-height:680px){
+    .wrap{padding-top:4px;}
+    .idvalue{font-size:34px;}
+    .offer{margin-top:20px;padding:16px 14px 15px;}
+    .offer-main{font-size:22px;}
+    .offer-main em{font-size:24px;}
+    .stepsbox{margin-top:24px;padding-top:20px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<!-- 이 페이지는 방문자 통계 스크립트를 싣지 않는 안내 전용 페이지입니다. (noindex, nofollow) -->
+<main class="wrap">
+  <p class="brand">VELVET ARCHIVE</p>
+  <h1>벨벳 아카이브 문의하기</h1>
+  <p class="lead">아래 버튼을 누르면 카카오톡 아이디가 자동 복사되고<br>카카오톡이 열립니다.</p>
+
+  <section class="offer" aria-label="카카오톡 친구 추가 할인 안내">
+    <span class="offer-label">FRIEND EVENT</span>
+    <p class="offer-main">🎁 친구 추가 시 <em>1만원 할인</em></p>
+    <p class="offer-sub">카카오톡 친구 추가하고 문의하면 1만원 할인해 드려요</p>
+  </section>
+
+  <section class="msgcard" id="msgCard" hidden aria-label="전달할 상품 문의 문구">
+    <span class="msglabel">문의할 상품</span>
+    <p class="msgtext" id="msgText"></p>
+    <p class="msghint">아이디를 복사해도 이 문구는 지워지지 않습니다. 카톡 대화창에서 <b>[문의 문구 복사]</b>를 눌러 그대로 붙여넣어 주세요.</p>
+    <button type="button" class="btn msgcopy" id="msgCopy">문의 문구 복사</button>
+  </section>
+
+  <section class="idcard" aria-label="카카오톡 아이디">
+    <span class="idlabel">KAKAO ID</span>
+    <span class="idvalue" id="kakaoId">vivid078</span>
+    <span class="idhint">아이디를 눌러도 선택됩니다</span>
+  </section>
+
+  <a class="btn cta" id="mainBtn" href="kakaotalk://" role="button" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3.5" y="8.5" width="12" height="12" rx="2.6" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M8.5 8.5V6.1A2.6 2.6 0 0 1 11.1 3.5h7.3A2.6 2.6 0 0 1 21 6.1v7.3a2.6 2.6 0 0 1-2.6 2.6h-2.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+    <span>아이디 복사하고 카톡 열기</span>
+  </a>
+  <button type="button" class="btn ghost" id="copyBtn">아이디만 복사하기</button>
+
+  <p class="note">카카오톡이 자동으로 열리지 않으면, 복사된 아이디를 카카오톡에 붙여넣어 주세요.</p>
+
+  <section class="showroom-box" aria-label="벨벳 아카이브 쇼룸 바로가기">
+    <span class="showroom-label">SHOWROOM</span>
+    <p class="showroom-sub">샤넬 · 에르메스 · 루이비통 · 디올 · 미우미우<br>벨벳 아카이브 전체 상품을 바로 볼 수 있어요</p>
+    <a class="btn showroom" id="showroomBtn" href="https://vividmk00.github.io/" rel="noopener">
+      <span>벨벳 아카이브 쇼룸 바로가기</span>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 12h13M13 6.5L18.5 12 13 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </section>
+
+  <section class="stepsbox">
+    <h2 class="stepstitle">이용 방법 (3단계)</h2>
+    <ol class="steps">
+      <li><span class="num">1</span><span class="txt">위 버튼을 눌러 아이디 <b>vivid078</b> 복사</span></li>
+      <li><span class="num">2</span><span class="txt">카카오톡 상단 <b>친구 추가(+)</b> → <b>ID로 추가</b></span></li>
+      <li><span class="num">3</span><span class="txt">복사한 아이디를 붙여넣고 채팅으로 문의</span></li>
+    </ol>
+  </section>
+
+  <section class="qrbox" aria-label="카카오톡 오픈톡 QR 코드">
+    <h2 class="stepstitle">QR로 카카오톡 오픈톡 문의</h2>
+    <img src="../assets/kakao-qr.png" alt="벨벳 아카이브 카카오톡 문의 QR 코드" width="150" height="150" decoding="async">
+    <p class="qrcap">스마트폰 카메라로 QR 코드를 스캔하면<br>카카오톡으로 바로 연결됩니다.</p>
+  </section>
+
+  <footer><span class="fserif">VELVET ARCHIVE</span> · SELECTED ARCHIVE</footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var KAKAO_ID = 'vivid078';
+  var ua = navigator.userAgent || '';
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  var mainBtn = document.getElementById('mainBtn');
+  var copyBtn = document.getElementById('copyBtn');
+  var toast   = document.getElementById('toast');
+  var toastTimer = null, busy = false;
+
+  /* 1) 페이지가 뜨는 순간 링크 목적지를 확정한다. 클릭하는 순간 기다리지 않으므로 <a> 기본 이동이 곧바로 일어난다. */
+  if (isAndroid){
+    mainBtn.setAttribute('href', 'intent://#Intent;scheme=kakaotalk;package=com.kakao.talk;end');
+  } else {
+    mainBtn.setAttribute('href', 'kakaotalk://');
+  }
+
+  function showToast(msg){
+    toast.innerHTML = msg;
+    toast.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 3400);
+  }
+
+  /* iOS(WKWebView)·구형 안드로이드 인앱 브라우저용 복사 */
+  function legacyCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.padding = '0';
+    ta.style.border = '0';
+    ta.style.outline = '0';
+    ta.style.boxShadow = 'none';
+    ta.style.background = 'transparent';
+    ta.style.opacity = '0';
+    ta.style.fontSize = '16px'; /* iOS 자동 확대 방지 */
+    document.body.appendChild(ta);
+
+    var ok = false;
+    try{
+      if (isIOS){
+        ta.contentEditable = 'true';
+        ta.readOnly = false;
+        var range = document.createRange();
+        range.selectNodeContents(ta);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        ta.setSelectionRange(0, 999999);
+      } else {
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, 999999);
+      }
+      ok = document.execCommand('copy');
+    }catch(e){ ok = false; }
+
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  /* 클릭 제스처 안에서 동기적으로 복사한다. execCommand 와 Clipboard API 를 함께 호출해 한쪽이 막혀도 다른 쪽이 살아남게 한다. */
+  function copyNow(text){
+    var ok = false;
+    try{ ok = legacyCopy(text); }catch(e){ ok = false; }
+    try{
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        var p = navigator.clipboard.writeText(text);
+        if (p && p.catch) p.catch(function(){});
+      }
+    }catch(e){ /* 무시 */ }
+    return ok;
+  }
+
+  /* ?m= 으로 전달받은 문의 문구를 화면에 남기고 다시 복사할 수 있게 한다. */
+  var ASK_MSG = '';
+  try{
+    var mm = /[?&]m=([^&]*)/.exec(location.search || '');
+    if(mm) ASK_MSG = decodeURIComponent(mm[1].replace(/\+/g, ' ')).trim().slice(0, 400);
+  }catch(e){ ASK_MSG = ''; }
+  var msgCard = document.getElementById('msgCard');
+  var msgText = document.getElementById('msgText');
+  var msgCopy = document.getElementById('msgCopy');
+  if(ASK_MSG && msgCard && msgText){
+    msgText.textContent = ASK_MSG;
+    msgCard.hidden = false;
+    var ol = document.querySelector('ol.steps');
+    if(ol){
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="num">4</span><span class="txt">친구 추가 후 <b>문의 문구 복사</b>를 눌러 대화창에 붙여넣기</span>';
+      ol.appendChild(li);
+    }
+  }
+  if(msgCopy) msgCopy.addEventListener('click', function(){
+    if(!ASK_MSG || busy) return;
+    busy = true;
+    showToast(copyNow(ASK_MSG)
+      ? '<span class="chk">✓</span> 문의 문구가 복사되었어요!<br>카톡 대화창에 붙여넣어 주세요.'
+      : '복사가 안 되면 위 문의 문구를 길게 눌러 직접 복사해 주세요.');
+    setTimeout(function(){ busy = false; }, 700);
+  });
+
+  var COPIED_MSG = '<span class="chk">✓</span> 아이디(vivid078)가 복사되었어요!<br>카톡 친구추가에 붙여넣어 주세요.';
+  var FAIL_MSG   = '아이디 복사가 안 되면 <b>vivid078</b> 을 길게 눌러 직접 복사해 주세요.';
+
+  /* 2) 메인 버튼: 복사는 지금 바로, preventDefault() 없이 <a> 기본 이동이 즉시 이어진다. */
+  mainBtn.addEventListener('click', function(){
+    if (busy) return;
+    busy = true;
+    showToast(copyNow(KAKAO_ID) ? COPIED_MSG : FAIL_MSG);
+    setTimeout(function(){ busy = false; }, 700);
+  });
+
+  /* 3) 아이디만 복사 버튼 (이동 없음) */
+  copyBtn.addEventListener('click', function(){
+    if (busy) return;
+    busy = true;
+    showToast(copyNow(KAKAO_ID) ? COPIED_MSG : FAIL_MSG);
+    setTimeout(function(){ busy = false; }, 700);
+  });
+})();
+</script>
+</body>
+</html>
