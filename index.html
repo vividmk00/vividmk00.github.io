@@ -1877,7 +1877,7 @@ body.wish-view .card .rank-badge{left:44px}
   var GAL_MAX = 3;
   var META = null, CATS = {}, GRP = {};
   var state = {group:'전체', cat:null, brand:null, queue:null, q:'', mode:'feed', page:0, items:[], busy:false, done:false, sort:'new',
-               sGroup:null, sBrand:null, gen:0, winter:false, holiday:false, week:false, weekDay:0, sview:'list'};   /* winter: ❄️ 겨울 모아보기 (2026-12-10 개선 #3) · holiday: 🎁 12/25 홀리데이 할인 (2026-12-11) · sview: 검색 결과 보기 'list' 목록 / 'photo' 사진 (2026-12-14 개선 #1) */
+               sGroup:null, sBrand:null, gen:0, winter:false, holiday:false, week:false, weekDay:0, weekToday:false, sview:'list'};   /* winter: ❄️ 겨울 모아보기 (2026-12-10 개선 #3) · holiday: 🎁 12/25 홀리데이 할인 (2026-12-11) · sview: 검색 결과 보기 'list' 목록 / 'photo' 사진 (2026-12-14 개선 #1) */
   /* 2026-12-18 성능: 큰 청크(all-0.json 등)를 한 번에 다 그리지 않고 60장씩 나눠 그린다.
      아직 그리지 않은 카드는 pendingCards 에 쌓아 두고 스크롤(sentinel)·loadNext() 때 이어 그린다. */
   var CARD_BATCH = 60, pendingCards = [];
@@ -2316,10 +2316,20 @@ body.wish-view .card .rank-badge{left:44px}
   function isDeleted(p){ return !!(p && p.d && DEL[String(p.d).trim()]); }
   function keepLive(list){ return (list||[]).filter(function(p){ return !isDeleted(p); }); }
   /* ---------------- 'NEW' 신상 배지 (2026-12-04 개선 #1) ----------------
-     TODAY UPDATE 와 같은 기준 — meta.json 의 latest(= 가장 최근 time_stamp)와 같은 날짜(한국 시간)에
-     올라온 상품을 목록 카드와 상세에서 NEW 로 표시한다. 날짜가 바뀌면 배지도 자동으로 옮겨 간다. */
+     TODAY UPDATE 와 같은 기준 — 2026-12-20 개선 ①: 날짜가 아니라 '이번 업데이트에 새로 들어온 신상 배치'
+     (상품 ID 의 '_' 앞부분, 예: 1077)에 든 상품을 목록 카드와 상세에서 NEW 로 표시한다. */
   function dayKey(t){ var d = new Date(t*1000); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
+  function todayBatchOf(id){ var m = /^(\d+)_/.exec(String(id || '')); return m ? m[1] : ''; }
+  var LATEST_BATCH = '';
   function isNewProduct(p){
+    if(!p) return false;
+    if(LATEST_BATCH && todayBatchOf(p.i) === LATEST_BATCH) return true;
+    /* 관리자에서 직접 올린 상품(u…)은 오늘 올린 것이면 NEW */
+    if(/^u\d/.test(String(p.i || ''))){
+      var tq = (META && META.latest) || 0;
+      return !!(tq && p.t && dayKey(p.t) === dayKey(tq));
+    }
+    if(LATEST_BATCH) return false;
     var t0 = (META && META.latest) || (todayItems && todayItems[0] && todayItems[0].t) || 0;
     return !!(t0 && p && p.t && dayKey(p.t) === dayKey(t0));
   }
@@ -4134,15 +4144,19 @@ body.wish-view .card .rank-badge{left:44px}
   }
   function loadRails(){
     return firstChunk().then(function(list){
-      var news = keepLive(list).slice(0, 12);
-      todayItems = news;
       /* 2026-12-13 개선 #1: BEST TOP 12 를 12건이 안 될 때 채우는 데 같은 목록을 다시 쓰지 않는다 */
       bestSeed = list;
-      paintToday();
-      /* 2026-12-15 개선 #1: 오늘 올라온 신상 전체를 브랜드별로 집계해 칩에 적는다 */
-      todayBuild().then(function(){
+      /* 2026-12-20 개선 ①: TODAY 12칸과 브랜드 칩은 날짜가 아니라 '이번 업데이트 신상 배치' 전체(todayAll)를
+         먼저 모은 뒤 그린다. 아래 목록 건너뛰기가 TODAY 에 실제로 그린 수와 같도록 todayBuild 뒤에 푼다. */
+      return todayBuild().then(function(){
+        var all = (todayAll && todayAll.length) ? todayAll : keepLive(list);
+        todayItems = all.slice(0, 12);
         paintToday();
-      }).catch(function(){});
+      }).catch(function(){
+        todayItems = keepLive(list).slice(0, 12);
+        paintToday();
+      });
+    }).then(function(){
       if(!todayBound){
         todayBound = true;
         el('todayGrid').addEventListener('click', function(e){
@@ -4189,40 +4203,46 @@ body.wish-view .card .rank-badge{left:44px}
      손님은 TODAY UPDATE 12칸만 보고는 오늘 무슨 브랜드가 들어왔는지 알 수 없다. 가장 최근 업데이트 날짜
      (한국 기준)에 올라온 신상 전체를 피드에서 세어 브랜드별 건수를 칩으로 보여 주고, 칩을 누르면 그 브랜드의
      오늘 신상만 12칸에 남긴다. '전체'를 누르면 원래대로 돌아온다. */
-  var todayAll = null, todayBrandP = null, todayBrand = '';
-  function todayDayStart(){
-    var latest = (META && META.latest) || 0;
-    if(!latest) return 0;
-    var d = new Date(latest * 1000);
-    return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000);
-  }
+  var todayAll = null, todaySet = null, todayBrandP = null, todayBrand = '';
+  /* 2026-12-20 개선 ①: '오늘 신상' 기준을 날짜(자정)가 아니라 '이번 업데이트에 새로 들어온 신상 배치'로 바꾼다.
+     업데이트가 자정을 넘겨 쌓이면(12-19 174건 + 12-20 4건) 날짜 기준으로는 4건만 남아 TODAY 12칸이 비고
+     나머지 8건이 홈 목록에서도 빠졌다. 상품 ID 의 '_' 앞부분(예: 1077)이 업데이트 배치 번호라,
+     피드 맨 앞 상품의 배치 번호를 찾아 그 배치가 끝나는 곳(이전 배치 첫 상품)까지를 '이번 업데이트 신상'으로 본다.
+     관리자에서 직접 올린 상품(u…)은 배치 맨 앞에 붙으므로 함께 들어온다. */
   function todayBuild(){
     if(todayBrandP) return todayBrandP;
     if(!META) return Promise.resolve(todayAll || []);
-    var start = todayDayStart(), total = (META && META.feed && META.feed.all) || 1;
-    var pr = new Promise(function(resolve){
-      var out = [], stop = false, i = 0;
+    var total = (META && META.feed && META.feed.all) || 1;
+    var P = new Promise(function(resolve){
+      var out = [], stop = false, i = 0, pref = '';
       function step(){
         if(stop || i >= total){ resolve(out); return; }
         var idx = i++;
-        (idx === 0 ? firstChunk() : fetchJSON('data/n/all-' + idx + '.json')).then(function(list){
+        ((idx === 0 ? firstChunk() : fetchJSON('data/n/all-' + idx + '.json'))).then(function(list){
           list = list || [];
-          var oldest = 0;
           for(var k=0;k<list.length;k++){
-            var q = list[k] || {}, t = Number(q.t || 0);
-            if(t && (!oldest || t < oldest)) oldest = t;
-            if(!start || t < start || isDeleted(q)) continue;
+            var q = list[k] || {};
+            if(isDeleted(q)) continue;
+            var bn = todayBatchOf(q.i);
+            if(bn){
+              if(!pref){ pref = bn; LATEST_BATCH = bn; }
+              else if(bn !== pref){ stop = true; break; }
+            }
             out.push(q);
           }
-          if(oldest && oldest < start) stop = true;
           step();
         }).catch(function(){ stop = true; resolve(out); });
       }
       step();
-    }).then(function(out){ todayAll = out; return out; });
-    todayBrandP = pr;
-    pr.catch(function(){ if(todayBrandP === pr) todayBrandP = null; });
-    return pr;
+    }).then(function(out){
+      todayAll = out;
+      todaySet = {};
+      for(var k=0;k<out.length;k++) todaySet[String(out[k].i)] = 1;
+      return out;
+    });
+    todayBrandP = P;
+    P.catch(function(){ if(todayBrandP === P) todayBrandP = null; });
+    return P;
   }
   function todayBrandChips(){
     var src = todayAll || [], agg = {}, order = [];
@@ -4302,6 +4322,8 @@ body.wish-view .card .rank-badge{left:44px}
     state.week = true;
     state.weekBrand = b;
     state.weekDay = dk;
+    /* 2026-12-20 개선 ①: TODAY 브랜드 칩의 '전체 보기'는 날짜가 아니라 이번 업데이트 신상 배치에서 거른다 */
+    state.weekToday = true;
     state.mode = 'feed'; state.group = '전체'; state.cat = null; state.brand = null;
     state.q = ''; state.sGroup = null; state.sBrand = null; state.queue = null;
     clearSearchHash(); clearSearchInput();
@@ -4904,7 +4926,7 @@ body.wish-view .card .rank-badge{left:44px}
     var hhint = el('holidayHint');
     if(hhint){ if(state.holiday) hhint.classList.remove('hide'); else hhint.classList.add('hide'); }
     /* 2026-12-15 개선 #3: '이번 주 신상'을 골랐을 때만 날짜 칩 줄을 보여 준다 */
-    if(!state.week) state.weekDay = 0;
+    if(!state.week){ state.weekDay = 0; state.weekToday = false; }
     renderWeekDays();
     paintFadeStrip(bar);
   }
@@ -4917,7 +4939,8 @@ body.wish-view .card .rank-badge{left:44px}
   function renderWeekDays(){
     var box = el('weekDays');
     if(!box) return;
-    if(!state.week || state.mode !== 'feed' || !weekDays){ box.classList.add('hide'); box.innerHTML = ''; return; }
+    /* 2026-12-20 개선 ①: TODAY 브랜드 '전체 보기'(weekToday)는 이번 업데이트 배치 기준이라 날짜 칩 줄을 숨긴다 */
+    if(!state.week || state.mode !== 'feed' || !weekDays || state.weekToday){ box.classList.add('hide'); box.innerHTML = ''; return; }
     var keys = Object.keys(weekDays).map(Number).sort(function(a,b){ return b - a; });
     if(!keys.length){ box.classList.add('hide'); box.innerHTML = ''; return; }
     var html = '<button type="button" class="wchip'+(!state.weekDay ? ' on' : '')+'" data-wd="0" aria-pressed="'+(!state.weekDay?'true':'false')+'">전체 <span class="n">'+weekCount.toLocaleString('en-US')+'</span></button>';
@@ -4943,6 +4966,7 @@ body.wish-view .card .rank-badge{left:44px}
   function setWeekDay(dk){
     if(!state.week) return;
     state.weekDay = dk || 0;
+    state.weekToday = false;
     renderWeekDays(); weekHead();
     reset(); updateLine(); loadNext(); loadMoreFill();
   }
@@ -4990,6 +5014,7 @@ body.wish-view .card .rank-badge{left:44px}
     state.week = true;
     state.weekDay = 0;
     state.weekBrand = '';
+    state.weekToday = false;
     state.mode = 'feed'; state.group = '전체'; state.cat = null; state.brand = null;
     state.q = ''; state.sGroup = null; state.sBrand = null; state.queue = null;
     clearSearchHash(); clearSearchInput();
@@ -5105,17 +5130,32 @@ body.wish-view .card .rank-badge{left:44px}
         if(state.mode !== reqMode || (state.gen || 0) !== reqGen || !seasonOn()){ state.busy = false; return; }
         state.page++;
         var add = keepLive(list).filter(seasonHit);
-        /* 2026-12-15 개선 #3: 날짜 칩을 골랐으면 그날 올라온 상품만 남긴다 */
-        if(state.week && state.weekDay) add = add.filter(function(p){ return dayKey(p.t || 0) === state.weekDay; });
+        /* 2026-12-15 개선 #3: 날짜 칩을 골랐으면 그날 올라온 상품만 남긴다
+           2026-12-20 개선 ①: TODAY 브랜드 칩의 '전체 보기'는 날짜가 아니라 이번 업데이트 신상 배치(todaySet)에서 거른다 */
+        if(state.week && state.weekToday && todaySet){
+          add = add.filter(function(p){ return !!todaySet[String(p.i)]; });
+        } else if(state.week && state.weekDay){
+          add = add.filter(function(p){ return dayKey(p.t || 0) === state.weekDay; });
+        }
         /* 2026-12-16 개선 #2: 브랜드를 골라 들어왔으면 그 브랜드만 */
         if(state.week && state.weekBrand) add = add.filter(function(p){ return String(p.b || '') === state.weekBrand; });
         if(state.sort === 'old') add = add.slice().reverse();
         if(add.length) enqueueCards(add);
         /* 고른 날짜보다 오래된 조각까지 왔으면 더 읽지 않는다 */
         if(state.week && state.weekDay){
-          var oldestT = 0;
-          for(var oi=0;oi<list.length;oi++){ var ot = Number((list[oi]||{}).t || 0); if(ot && (!oldestT || ot < oldestT)) oldestT = ot; }
-          if(oldestT && dayKey(oldestT) < state.weekDay) state.done = true;
+          if(state.weekToday){
+            /* 이번 업데이트 배치가 끝나는 곳(이전 배치 상품이 나오는 조각)에서 더 읽지 않는다 */
+            var pastBatch = false;
+            for(var bj=0;bj<list.length;bj++){
+              var bn = todayBatchOf((list[bj]||{}).i);
+              if(bn && LATEST_BATCH && bn !== LATEST_BATCH){ pastBatch = true; break; }
+            }
+            if(pastBatch) state.done = true;
+          } else {
+            var oldestT = 0;
+            for(var oi=0;oi<list.length;oi++){ var ot = Number((list[oi]||{}).t || 0); if(ot && (!oldestT || ot < oldestT)) oldestT = ot; }
+            if(oldestT && dayKey(oldestT) < state.weekDay) state.done = true;
+          }
         }
         if(state.items.length >= 60 || state.page >= total){
           state.busy = false;
@@ -5840,11 +5880,15 @@ body.wish-view .card .rank-badge{left:44px}
       if(ent && ent.f && ent.f.length){
         list = (list || []).filter(function(p){ return matchesBrand(p, ent.f); });
       }
-      if(homeFirst && todayItems.length){
-        /* TODAY 줄에 이미 보여 준 상품번호는 목록에서 빼고 그 다음 상품부터 잇는다 */
-        var skip = {};
-        for(var ti=0; ti<todayItems.length; ti++) skip[String(todayItems[ti].i)] = 1;
-        list = (list || []).filter(function(p){ return !skip[String(p.i)]; });
+      if(homeFirst){
+        /* 2026-12-20 개선 ①: TODAY 12칸에 실제로 그린 상품만큼만 건너뛴다 — 빈칸이 있어도 누락 상품이 생기지 않게 */
+        var drawn = (TODAY_TAB === 'today') ? todayView() : [];
+        if(!drawn.length && TODAY_TAB === 'today') drawn = todayItems;
+        if(drawn.length){
+          var skip = {};
+          for(var ti=0; ti<drawn.length; ti++) skip[String(drawn[ti].i)] = 1;
+          list = (list || []).filter(function(p){ return !skip[String(p.i)]; });
+        }
       }
       state.page++;
       if(state.sort === 'old') list = list.slice().reverse();
