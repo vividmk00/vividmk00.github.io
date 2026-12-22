@@ -823,7 +823,7 @@ body.detail-open .fab{display:none}
 .toTop{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:96;width:44px;height:44px;border-radius:50%;
   display:grid;place-items:center;background:rgba(255,255,255,.96);border:1px solid var(--line);color:#2b2b2b;
   box-shadow:0 6px 18px rgba(0,0,0,.14);opacity:0;visibility:hidden;transform:translateY(10px);
-  transition:opacity .22s,transform .22s,visibility .22s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  transition:opacity .22s,transform .22s,visibility .22s}
 .toTop.on{opacity:1;visibility:visible;transform:none}
 .toTop svg{width:18px;height:18px;stroke-width:1.7}
 .toTop:active{background:#f4f4f4}
@@ -903,6 +903,12 @@ body.shared-view .cat-head{padding-top:20px}
     border-bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(0,0,0,.08)}
   body.shared-view #catalog{padding-bottom:104px}
   body.shared-view .fab{display:none}
+}
+/* 2026-12-22 개선 ①: 공유받은 찜 목록 화면에서 하단 메뉴(#mBar, 높이 55px)가 보일 때는
+   '한꺼번에 카톡 문의' 바(.wishbar)가 하단 메뉴 밑에 깔려 눌리지 않던 것을 메뉴 위로 올린다. */
+@media(max-width:768px){
+  body.shared-view .wishbar{bottom:calc(55px + env(safe-area-inset-bottom))}
+  body.shared-view #catalog{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 }
 @media(min-width:900px){ .wishbar{padding:18px 40px} .wishbar .wb-t{font-size:10.5px} .wishbar-btn{padding:13px 20px;font-size:11.5px} }
 
@@ -1344,6 +1350,7 @@ body.promo-open .mbar{display:none}
 
 /* ② 검색 결과 맨 아래·0건에 붙는 카톡 카드 — 일반 피드 목록에는 넣지 않는다 */
 .grid > .sfind-wrap{grid-column:1/-1;display:block}
+.sp-res .sfind{margin:16px 0 0}
 .sfind{display:flex;align-items:center;gap:13px;margin:22px 20px 28px;padding:15px 16px;
   background:var(--accent-soft);border:1px solid rgba(192,164,105,.45);border-left:3px solid var(--gold);
   text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent;
@@ -1934,7 +1941,7 @@ body.shared-view #wishSavePhotos{display:none !important}
   var GAL_MAX = 3;
   var META = null, CATS = {}, GRP = {};
   var state = {group:'전체', cat:null, brand:null, queue:null, q:'', mode:'feed', page:0, items:[], busy:false, done:false, sort:'new',
-               sGroup:null, sBrand:null, gen:0, winter:false, holiday:false, week:false, weekDay:0, weekToday:false, sview:'list'};   /* winter: ❄️ 겨울 모아보기 (2026-12-10 개선 #3) · holiday: 🎁 12/25 홀리데이 할인 (2026-12-11) · sview: 검색 결과 보기 'list' 목록 / 'photo' 사진 (2026-12-14 개선 #1) */
+               sGroup:null, sBrand:null, gen:0, winter:false, holiday:false, week:false, weekDay:0, weekToday:false, sview:'list', sSub:null};   /* winter: ❄️ 겨울 모아보기 (2026-12-10 개선 #3) · holiday: 🎁 12/25 홀리데이 할인 (2026-12-11) · sview: 검색 결과 보기 'list' 목록 / 'photo' 사진 (2026-12-14 개선 #1) */
   /* 2026-12-18 성능: 큰 청크(all-0.json 등)를 한 번에 다 그리지 않고 60장씩 나눠 그린다.
      아직 그리지 않은 카드는 pendingCards 에 쌓아 두고 스크롤(sentinel)·loadNext() 때 이어 그린다. */
   var CARD_BATCH = 60, pendingCards = [];
@@ -2135,7 +2142,10 @@ body.shared-view #wishSavePhotos{display:none !important}
   /* 정규화된 상품 문자열(hay)과 브랜드 칸(hb)은 인덱스를 처음 읽을 때 한 번만 만든다. */
   function sPrepRow(e){
     if(e._hn == null){
-      e._hn = sNorm((e.n || '') + ' ' + (e.b || '') + ' ' + (e.c || '') + ' ' + (e.d || '') + ' ' + (e.kk || ''));
+      /* 2026-12-22 개선 ②: 상품번호(d)는 이름·브랜드·카테고리(_hn)와 따로 둔다.
+         «샤넬 25»·«샤넬 30» 같은 1~2자리 숫자 토큰이 상품번호의 숫자에 걸려 다른 가방이 섞이던 것을 막는다. */
+      e._hn = sNorm((e.n || '') + ' ' + (e.b || '') + ' ' + (e.c || '') + ' ' + (e.kk || ''));
+      e._hd = sNorm(e.d || '');
       e._hb = sNorm(e.b || '');
     }
     return e;
@@ -2151,7 +2161,23 @@ body.shared-view #wishSavePhotos{display:none !important}
   function sTokenOK(e, tok){
     var alts = ALIAS[tok];
     if(!alts){
+      /* 2026-12-22 개선 ②: 숫자 토큰은 상품번호와 분리해 찾는다.
+         · 1~2자리 숫자(«25»·«30» 등 모델 사이즈)는 이름·브랜드·카테고리에서만 찾는다(상품번호 제외).
+         · 상품번호는 «No.504925» 처럼 no 가 붙거나 4자리 이상 숫자일 때만 맞춘다.
+         · «2.55» 처럼 점이 있던 모델명은 sNorm 이 «255»(3자리)로 만들므로 이름에서만 찾는다. */
+      if(/^\d{1,2}$/.test(tok)){
+        /* 1~2자리 숫자는 한 글자 숫자 경계에서만 — «25» 가 «2.55»(정규화 «255») 안에 걸리지 않게 */
+        var h = e._hn, p = h.indexOf(tok);
+        while(p >= 0){
+          var cb = p > 0 ? h.charAt(p - 1) : '', ca = h.charAt(p + tok.length);
+          if(!(cb >= '0' && cb <= '9') && !(ca >= '0' && ca <= '9')) return true;
+          p = h.indexOf(tok, p + 1);
+        }
+        return false;
+      }
+      if(/^no\d+$/.test(tok) && (e._hd || '').indexOf(tok.slice(2)) >= 0) return true;
       if(e._hn.indexOf(tok) >= 0) return true;
+      if(/^\d{4,}$/.test(tok) && (e._hd || '').indexOf(tok) >= 0) return true;
       /* 초성으로 친 말('ㅅㄴ'·'샤넬ㄱㅂ')은 초성 문자열에서도 찾는다 */
       if(HAS_JAMO.test(tok)){
         var jt = sJamoWord(tok);
@@ -2493,7 +2519,9 @@ body.shared-view #wishSavePhotos{display:none !important}
     if(qi >= 0) base = base.slice(0, qi);
     return base + '?imageView2/2/w/' + w + '/format/' + fmt + '/q/' + q + hash;
   }
-  function thumb(u){ return imgQ(u, 500, 'webp', 80); }
+  /* 2026-12-22 개선 ④: 목록 카드 썸네일을 500px → 360px webp(q78)로 줄여 모바일 LTE에서도 빨리 뜨게 한다.
+     모바일 2열 카드(약 178px 폭 × DPR2 = 356px)에 맞는 크기이고, 같은 이미지 주소 형식(?imageView2)을 그대로 쓴다. */
+  function thumb(u){ return imgQ(u, 360, 'webp', 78); }
   /* 2026-12-11 개선 #5: 상세 미니 썸네일(56×56)용 작은 사진 */
   function mini(u){ return imgQ(u, 160, 'webp', 72); }
   /* 2026-12-04 지은님 고정: 겉표지(카드 썸네일·상세 상단 1장·OG)는 cv(겉표지 전용 사진)를 쓴다.
@@ -3517,7 +3545,8 @@ body.shared-view #wishSavePhotos{display:none !important}
       var hits = res.hits;
       if(runId !== searchRunSeq) return;
       if(!hits.length){
-        spRes.innerHTML = '<div class="sp-hint">조건에 맞는 상품이 없습니다.<br>찾으시는 상품 사진을 카카오톡으로 보내주시면 찾아드립니다.</div>';
+        /* 2026-12-22 개선 ②: 0건일 때도 전체 검색 결과 페이지(0건)와 같은 '사진으로 상품 찾기' 카톡 카드를 그대로 띄운다 */
+        spRes.innerHTML = '<div class="sp-hint">조건에 맞는 상품이 없습니다.<br>찾으시는 상품 사진을 카카오톡으로 보내주시면 찾아드립니다.</div>' + sFindCardHTML();
         return;
       }
       spHits = hits; spRelax = res.level > 1 ? res : null;
@@ -3544,6 +3573,7 @@ body.shared-view #wishSavePhotos{display:none !important}
     /* 2026-12-19 개선 ②: 돋보기 결과에서 상품을 누르면 검색어를 최근 검색어에 남기고,
        보던 검색 목록을 주소(#/s/검색어)로 남겨 뒤로 오면 그 결과가 그대로 돌아오게 한다.
        (검색창 정리 전에 검색어와 주소를 먼저 잡아 둔다) */
+    var navList = spHits;   /* 2026-12-22 개선 ③: 이 돋보기 검색 결과 목록(예: 버킨 491건)을 상세 이전/다음 기준으로 넘긴다 */
     if(spQ){
       pushRecentQ(spQ);
       state.sGroup = null; state.sBrand = null; state.cat = null; state.brand = null;
@@ -3551,7 +3581,7 @@ body.shared-view #wishSavePhotos{display:none !important}
       setSearchHash(spQ);
     }
     closeSearch();
-    openFromSearch(row.dataset.slug, row.dataset.id, parseInt(row.dataset.k,10));
+    openFromSearch(row.dataset.slug, row.dataset.id, parseInt(row.dataset.k,10), undefined, navList);
   });
 
   /* 검색 결과: 60개씩 나눠 그린다(끝까지 스크롤·[더 보기]로 계속 불러옴). DOM 이 멈추지 않는다. */
@@ -3647,7 +3677,7 @@ body.shared-view #wishSavePhotos{display:none !important}
   }
   function runSearchInline(q, keepFilters){
     q = String(q || '').trim();
-    state.mode = 'search'; state.q = q;
+    state.mode = 'search'; state.q = q; state.sSub = null;
     state.winter = false; state.holiday = false; state.week = false;
     if(!keepFilters){ state.sGroup = null; state.sBrand = null; state.cat = null; state.brand = null; state.group = '전체'; }
     state.queue = null;
@@ -3759,12 +3789,12 @@ body.shared-view #wishSavePhotos{display:none !important}
     selectGroup(g);
   }
 
-  function openFromSearch(slug, id, chunk, push){
+  function openFromSearch(slug, id, chunk, push, navList){
     fetchJSON('data/c/' + slug + '-' + chunk + '.json').then(function(list){
       lastChunkList = list;
       regChunk('c', slug, chunk, list);
       var pref = (slug && CATS[slug]) ? {kind:'c', key:slug} : null;
-      for(var i=0;i<list.length;i++){ if(list[i].i === id) return openProduct(list[i], push !== false, pref); }
+      for(var i=0;i<list.length;i++){ if(list[i].i === id) return openProduct(list[i], push !== false, pref, navList); }
     }).catch(function(){});
   }
 
@@ -3781,7 +3811,7 @@ body.shared-view #wishSavePhotos{display:none !important}
     });
     if(!ids.length){ showToast('공유된 찜 목록이 비어 있습니다'); return; }
     closeDrawer(); closeSearch();
-    state.mode = 'shared'; state.q = ''; state.group = '전체';
+    state.mode = 'shared'; state.q = ''; state.group = '전체'; state.sSub = null;
     state.winter = false; state.holiday = false; state.week = false;
     state.cat = null; state.brand = null; state.queue = null;
     state.sGroup = null; state.sBrand = null;
@@ -4340,8 +4370,10 @@ body.shared-view #wishSavePhotos{display:none !important}
           sel.count.toLocaleString('en-US') + '건</b> 전체 보기 →</button>';
         allBox.classList.remove('hide');
       } else {
-        allBox.innerHTML = '';
-        allBox.classList.add('hide');
+        /* 2026-12-22 개선 ③: «전체 154» 를 골랐을 때도 오늘 배치 전체 보기 버튼을 같은 자리에 둔다 */
+        allBox.innerHTML = '<button type="button" data-tball="1">오늘 신상 <b>' +
+          todayAll.length.toLocaleString('en-US') + '건</b> 전체 보기 →</button>';
+        allBox.classList.remove('hide');
       }
     }
   }
@@ -4375,8 +4407,8 @@ body.shared-view #wishSavePhotos{display:none !important}
      '이번 주 신상' 틀을 그대로 쓰고 브랜드·날짜만 걸러 낸다. */
   function openTodayBrand(b){
     if(!META) return;
-    b = b || todayBrand;
-    if(!b) return;
+    /* 2026-12-22 개선 ③: b 가 비어 있으면(«전체 154» 선택) 오늘 배치 전체를 연다. 브랜드가 있으면 그 브랜드만. */
+    b = b || todayBrand || '';
     var dk = dayKey((META && META.latest) || 0);
     state.winter = false;
     state.holiday = false;
@@ -4386,7 +4418,7 @@ body.shared-view #wishSavePhotos{display:none !important}
     /* 2026-12-20 개선 ①: TODAY 브랜드 칩의 '전체 보기'는 날짜가 아니라 이번 업데이트 신상 배치에서 거른다 */
     state.weekToday = true;
     state.mode = 'feed'; state.group = '전체'; state.cat = null; state.brand = null;
-    state.q = ''; state.sGroup = null; state.sBrand = null; state.queue = null;
+    state.q = ''; state.sGroup = null; state.sBrand = null; state.queue = null; state.sSub = null;
     clearSearchHash(); clearSearchInput();
     if(isInput){ isInput.value = ''; isSync(); }
     renderTabs(); renderCatMenu(); renderBrands(); renderSeason();
@@ -4648,17 +4680,15 @@ body.shared-view #wishSavePhotos{display:none !important}
   var ACC_TAB = '악세사리';                 /* 5번째 상단 탭 이름 (2026-12-06 개선 #2) */
   var ACC_TAB_LEGACY = '악세사리 외';        /* 12/06 오전 개편 때 쓰던 이름 — 옛 링크·해시도 받아 준다 */
   var ACC_SUBS = ['지갑·파우치', '목걸이·반지·팔찌·브로치·귀걸이', '모자·머플러·장갑', '시계', '벨트·선글라스·키링'];
-  /* 가방 탭 세부 품목(2026-12-07 개선 #2) — 검색 색인의 가방 품목 태그로 바로 걸러 보여 준다 */
+  /* 가방 탭 세부 품목(2026-12-07 개선 #2) — 2026-12-22 개선 ②로 가방·악세사리(지갑·모자·패션잡화 등) 탭의
+     세부 품목 칩 줄은 모두 없앴다. 세부 분류 칩은 의류(전체·상의·하의)와 신발(전체·운동화)에만 둔다.
+     검색 색인(data/s-clothes.json · data/s-shoes.json) 11번째 칸 r[10] = '상의'|'하의' / '운동화'. */
   var BAG_GROUP = '가방';
-  var BAG_SUBS = ['토트백', '숄더백', '크로스백', '백팩', '버킷백', '클러치', '호보백'];
-  /* 2026-12-12 개선 #1: 의류·신발 탭에도 가방과 같은 하위 품목 칩 — 검색 색인의 품목 태그(r[9])로 걸러 본다.
-     의류·신발은 이름이 '{브랜드} 의류'처럼 품목이 빠져 있어, 칩이 없으면 13,871건을 끝없이 스크롤해야 했다. */
   var CLOTHES_GROUP = '의류';
   var SHOES_GROUP = '신발';
-  var CLOTHES_SUBS = ['패딩', '니트', '자켓', '코트', '셔츠', '원피스', '베스트', '팬츠'];
-  var SHOES_SUBS = ['로퍼', '부츠', '앵클부츠', '스니커즈', '플랫', '뮬', '슬리퍼', '메리제인'];
+  var CLOTHES_SUBS = ['상의', '하의'];
+  var SHOES_SUBS = ['운동화'];
   function itemSubsOf(group){
-    if(group === BAG_GROUP) return BAG_SUBS;
     if(group === CLOTHES_GROUP) return CLOTHES_SUBS;
     if(group === SHOES_GROUP) return SHOES_SUBS;
     return null;
@@ -4698,21 +4728,14 @@ body.shared-view #wishSavePhotos{display:none !important}
     }).join('');
     var subEl = el('subTabs');
     if(subEl){
-      if(isAccGroup(state.group)){
-        subEl.classList.remove('hide');
-        var html = '<button class="tab'+(state.group===ACC_TAB?' active':'')+'" data-group="'+esc(ACC_TAB)+'" title="악세사리 5개 품목 전체">전체</button>';
-        html += ACC_SUBS.map(function(s){
-          return '<button class="tab'+(state.group===s?' active':'')+'" data-group="'+esc(s)+'" title="'+esc(s)+'">'+esc(accSubShort(s))+'</button>';
-        }).join('');
-        subEl.innerHTML = html;
-      } else if(itemSubsOf(state.group)){
-        /* 2026-12-07 개선 #2(가방) → 2026-12-12 개선 #1: 의류·신발도 같은 줄을 보여 준다 — 누르면 그 품목만 검색 결과로 */
+      /* 2026-12-22 개선 ②: 의류(전체·상의·하의) · 신발(전체·운동화) 탭에만 세부 분류 칩 줄을 보여 준다.
+         가방·악세사리는 칩 줄 없이 숨긴다. */
+      if(itemSubsOf(state.group) && state.mode === 'feed'){
         var subs = itemSubsOf(state.group);
-        var subKey = groupKeyOf(state.group);
-        var subOn = (state.mode === 'search' && state.sGroup === subKey) ? state.q : '';
-        var shtml = '<button class="tab'+(subOn ? '' : ' active')+'" data-bag="" data-g="'+esc(state.group)+'" title="'+esc(state.group)+' 전체">전체</button>';
+        var subOn = state.sSub || '';
+        var shtml = '<button class="tab'+(subOn ? '' : ' active')+'" data-sub="" data-g="'+esc(state.group)+'" title="'+esc(state.group)+' 전체">전체</button>';
         shtml += subs.map(function(s){
-          return '<button class="tab'+(subOn===s?' active':'')+'" data-bag="'+esc(s)+'" data-g="'+esc(state.group)+'" title="'+esc(s)+'">'+esc(s)+'</button>';
+          return '<button class="tab'+(subOn===s?' active':'')+'" data-sub="'+esc(s)+'" data-g="'+esc(state.group)+'" title="'+esc(s)+'">'+esc(s)+'</button>';
         }).join('');
         subEl.classList.remove('hide');
         subEl.innerHTML = shtml;
@@ -5048,7 +5071,7 @@ body.shared-view #wishSavePhotos{display:none !important}
          ① 브랜드 필터가 켜져 있으면 그 브랜드 건수로 표시한다 */
       var wlbl = el('weekLbl');
       if(wlbl) wlbl.textContent = (state.week && state.weekToday) ? '오늘 신상' : '이번 주 신상';
-      function weekChipN(){ return (state.week && state.weekBrand) ? weekBrandCount(state.weekBrand, state.weekDay) : weekCount; }
+      function weekChipN(){ if(state.week && state.weekToday) return state.weekBrand ? weekBrandCount(state.weekBrand, state.weekDay) : ((todayAll && todayAll.length) || weekCount); return weekCount; }   /* 2026-12-22 개선 ③: 오늘 신상 전체 보기 */
       var wnum = el('weekN');
       var wn0 = weekChipN();
       if(wnum) wnum.textContent = wn0 ? wn0.toLocaleString('en-US') : '';
@@ -5113,7 +5136,7 @@ body.shared-view #wishSavePhotos{display:none !important}
     }
     /* 2026-12-21 개선 ②: TODAY 오늘 신상 전체 보기는 그 브랜드 건수로 (전체 177건 → CHANEL 84건) */
     var cnt = info ? info.n : 0;
-    if(info && state.week && state.weekToday && state.weekBrand) cnt = weekBrandCount(state.weekBrand, dk);
+    if(info && state.week && state.weekToday) cnt = state.weekBrand ? weekBrandCount(state.weekBrand, dk) : ((todayAll && todayAll.length) || info.n);   /* 2026-12-22 개선 ③ */
     return '<div class="daysep" data-day="'+dk+'"><span class="dd">'+m+'.'+d+'</span><span class="dw">'+wd+'요일</span>'+
       (info ? '<span class="dn">'+cnt.toLocaleString('en-US')+'건'+tm+'</span>' : '')+'</div>';
   }
@@ -5143,6 +5166,12 @@ body.shared-view #wishSavePhotos{display:none !important}
       /* 2026-12-21 개선 ①: 시즌 칩(이번 주 신상)을 눌러도 고른 브랜드를 유지 */
       el('catName').textContent = (state.weekToday ? '● ' + state.weekBrand + ' 신상' : '● ' + state.weekBrand + ' 이번 주 신상') + (state.weekDay ? ' · ' + weekDayLabel(state.weekDay) : '');
       setCatCount(weekBrandCount(state.weekBrand, state.weekDay));
+      return;
+    }
+    /* 2026-12-22 개선 ③: «오늘 신상 N건 전체 보기» — 브랜드 없이 오늘 배치 전체를 열 때 */
+    if(state.week && state.weekToday){
+      el('catName').textContent = '● 오늘 신상' + (state.weekDay ? ' · ' + weekDayLabel(state.weekDay) : '');
+      setCatCount((todayAll && todayAll.length) || weekDayCount() || 0);
       return;
     }
     el('catName').textContent = state.weekDay ? ('● 이번 주 신상 · ' + weekDayLabel(state.weekDay)) : '● 이번 주 신상';
@@ -5185,7 +5214,7 @@ body.shared-view #wishSavePhotos{display:none !important}
     state.weekBrand = keepBrand;
     state.weekToday = false;
     state.mode = 'feed'; state.group = '전체'; state.cat = null; state.brand = null;
-    state.q = ''; state.sGroup = null; state.sBrand = null; state.queue = null;
+    state.q = ''; state.sGroup = null; state.sBrand = null; state.queue = null; state.sSub = null;
     clearSearchHash(); clearSearchInput();
     if(isInput){ isInput.value = ''; isSync(); }
     renderTabs(); renderCatMenu(); renderBrands(); renderSeason();
@@ -5228,7 +5257,7 @@ body.shared-view #wishSavePhotos{display:none !important}
     state.winter = true;
     state.weekBrand = keepBrand;
     state.mode = 'feed'; state.group = '전체'; state.cat = null; state.brand = null;
-    state.q = ''; state.sGroup = null; state.sBrand = null; state.queue = null;
+    state.q = ''; state.sGroup = null; state.sBrand = null; state.queue = null; state.sSub = null;
     clearSearchHash(); clearSearchInput();
     if(isInput){ isInput.value = ''; isSync(); }
     renderTabs(); renderCatMenu(); renderBrands(); renderSeason();
@@ -5273,7 +5302,7 @@ body.shared-view #wishSavePhotos{display:none !important}
     state.holiday = true;
     state.weekBrand = keepBrand;
     state.mode = 'feed'; state.group = '전체'; state.cat = null; state.brand = null;
-    state.q = ''; state.sGroup = null; state.sBrand = null; state.queue = null;
+    state.q = ''; state.sGroup = null; state.sBrand = null; state.queue = null; state.sSub = null;
     clearSearchHash(); clearSearchInput();
     if(isInput){ isInput.value = ''; isSync(); }
     renderTabs(); renderCatMenu(); renderBrands(); renderSeason();
@@ -5340,6 +5369,18 @@ body.shared-view #wishSavePhotos{display:none !important}
             for(var oi=0;oi<list.length;oi++){ var ot = Number((list[oi]||{}).t || 0); if(ot && (!oldestT || ot < oldestT)) oldestT = ot; }
             if(oldestT && dayKey(oldestT) < state.weekDay) state.done = true;
           }
+        }
+        /* 2026-12-22 개선 ③: 배치 끝에 닿아 더 읽을 조각이 없어도 60장씩 남겨 둔 카드(pendingCards)는
+           스크롤할 때 이어 그려야 «오늘 신상 154건 전체 보기» 가 60장에서 끊기지 않는다. */
+        if(state.done){
+          state.busy = false;
+          if(pendingCards.length){
+            if(sentinel.getBoundingClientRect().top < window.innerHeight + 700) loadNext();
+          } else {
+            sentinel.style.display = 'none';
+            if(!state.items.length) feedFail();
+          }
+          return;
         }
         if(state.items.length >= 60 || state.page >= total){
           state.busy = false;
@@ -5580,6 +5621,7 @@ body.shared-view #wishSavePhotos{display:none !important}
     state.winter = false; state.holiday = false; state.week = false;
     state.brand = label || null;
     state.cat = null;
+    state.sSub = null;
     state.q = '';
     state.queue = null;
     var base = (state.group === '전체') ? 'ALL ITEMS' : state.group;
@@ -5637,6 +5679,7 @@ body.shared-view #wishSavePhotos{display:none !important}
     clearSearchHash(); clearSearchInput();
     state.sGroup = null; state.sBrand = null;
     state.winter = false; state.holiday = false; state.week = false;
+    state.sSub = null;
     state.group = label; state.cat = cat || null; state.q = '';
     state.brand = (cat && CATS[cat]) ? CATS[cat].label : null;
     state.queue = null;
@@ -5671,6 +5714,71 @@ body.shared-view #wishSavePhotos{display:none !important}
     renderTabs(); renderCatMenu(); renderBrands();
     syncSearchHash(true);
   }
+  /* ---------------- 2026-12-22 개선 ②: 의류 상의·하의 / 신발 운동화 세부 분류 필터 ----------------
+     분류는 검색 색인(data/s-clothes.json 11번째 칸 r[10] = '상의'|'하의', data/s-shoes.json r[10] = '운동화').
+     검색이 아니라 현재 대분류 목록(data/n/clothes-*.json · shoes-*.json) 안에서 분류가 맞는 상품만 남긴다. */
+  var SUBCAT = {}, SUBCAT_CNT = {}, SUBCAT_P = {};
+  function loadSubIndex(group){
+    var key = groupKeyOf(group);
+    if(key !== 'clothes' && key !== 'shoes') return Promise.resolve(null);
+    if(SUBCAT[key]) return Promise.resolve(SUBCAT[key]);
+    if(SUBCAT_P[key]) return SUBCAT_P[key];
+    SUBCAT_P[key] = fetchJSON('data/s-' + key + '.json').then(function(rows){
+      var m = {}, cnt = {};
+      (rows || []).forEach(function(r){
+        if(!r) return;
+        var sub = r[10] ? String(r[10]) : '';
+        if(!sub) return;
+        if(r[3]) m[String(r[3])] = sub;
+        if(r[5]) m['i:' + String(r[5])] = sub;
+        cnt[sub] = (cnt[sub] || 0) + 1;
+      });
+      SUBCAT[key] = m; SUBCAT_CNT[key] = cnt;
+      return m;
+    }).catch(function(){ SUBCAT_P[key] = null; return null; });
+    return SUBCAT_P[key];
+  }
+  function subcatOf(p){
+    var m = SUBCAT[groupKeyOf(state.group)];
+    if(!m || !p) return '';
+    return m[String(p.d || '')] || m['i:' + String(p.i || '')] || '';
+  }
+  function subcatHit(p){
+    if(!state.sSub) return true;
+    var sub = subcatOf(p);
+    if(state.sSub === '운동화') return sub === '운동화';
+    return sub === state.sSub;
+  }
+  function selectItemSub(group, sub){
+    if(!META) return;
+    if(!sub){ selectGroup(group); return; }
+    clearSearchHash(); clearSearchInput();
+    state.sGroup = null; state.sBrand = null;
+    state.winter = false; state.holiday = false; state.week = false;
+    state.group = group; state.cat = null; state.brand = null; state.q = ''; state.queue = null;
+    state.sSub = sub; state.mode = 'feed';
+    if(isInput){ isInput.value = ''; isSync(); }
+    renderTabs(); renderBrands(); renderCatMenu(); renderSeason();
+    el('catName').textContent = group + ' · ' + sub;
+    var key = groupKeyOf(group);
+    if(SUBCAT[key]){
+      var c0 = SUBCAT_CNT[key] || {};
+      setCatCount(c0[sub] || 0);
+      reset(); updateLine(); loadNext(); loadMoreFill();
+    } else {
+      setCatCount(0);
+      reset();
+      grid.innerHTML = '<div class="empty"><div class="big">…</div><p>' + esc(sub) + ' 상품을 모으고 있습니다…<br>잠시만 기다려 주세요.</p></div>';
+      sentinel.style.display = 'none';
+      updateLine();
+      loadSubIndex(group).then(function(){
+        if(state.mode !== 'feed' || state.group !== group || state.sSub !== sub) return;
+        var c1 = SUBCAT_CNT[key] || {};
+        setCatCount(c1[sub] || 0);
+        reset(); updateLine(); loadNext(); loadMoreFill();
+      });
+    }
+  }
   function selectCat(slug){
     clearSearchHash(); clearSearchInput();
     state.sGroup = null; state.sBrand = null;
@@ -5690,8 +5798,8 @@ body.shared-view #wishSavePhotos{display:none !important}
     selectGroup(t.dataset.group);
   });
   if(el('subTabs')) el('subTabs').addEventListener('click', function(e){
-    var b = e.target.closest('[data-bag]');
-    if(b){ itemSubSearch(b.getAttribute('data-bag') || '', b.getAttribute('data-g') || BAG_GROUP); return; }
+    var b = e.target.closest('[data-sub]');
+    if(b){ selectItemSub(b.getAttribute('data-g') || state.group, b.getAttribute('data-sub') || ''); return; }
     var t = e.target.closest('[data-group]'); if(!t) return;
     selectGroup(t.dataset.group);
   });
@@ -5828,7 +5936,8 @@ body.shared-view #wishSavePhotos{display:none !important}
     if(state.week && state.mode === 'feed'){
       /* 2026-12-21 개선 ②: TODAY '오늘 신상 전체 보기'는 그 브랜드 오늘 신상 제목으로 */
       if(state.weekToday){
-        resultText.innerHTML = '<b>● ' + esc(state.weekBrand || '') + ' 오늘 신상</b>' + (state.weekDay ? ' · ' + weekDayLabel(state.weekDay) : '');
+        /* 2026-12-22 개선 ③: 브랜드 없는 «오늘 신상 전체 보기» 는 «● 오늘 신상 · 12.21» 로 */
+        resultText.innerHTML = '<b>● ' + (state.weekBrand ? esc(state.weekBrand) + ' ' : '') + '오늘 신상</b>' + (state.weekDay ? ' · ' + weekDayLabel(state.weekDay) : '');
       } else {
         resultText.innerHTML = '<b>● ' + (state.weekBrand ? esc(state.weekBrand) + ' ' : '') + '이번 주 신상</b> · 최근 7일' + (state.weekDay ? ' · ' + weekDayLabel(state.weekDay) : '');
       }
@@ -5877,6 +5986,7 @@ body.shared-view #wishSavePhotos{display:none !important}
       return;
     }
     var label = state.cat ? (CATS[state.cat] ? CATS[state.cat].label : '') : (state.group === '전체' ? '신상품' : state.group + ' 신상품');
+    if(state.sSub) label = state.group + ' · ' + state.sSub;
     resultText.innerHTML = '<b>'+esc(label)+'</b>';
     countText.textContent = feedShownText();
   }
@@ -6076,16 +6186,19 @@ body.shared-view #wishSavePhotos{display:none !important}
     });
   }
   function loadNext(){
-    if(!META || state.busy || state.done) return;
+    if(!META || state.busy) return;
     if(state.mode === 'search' || state.mode === 'wish' || state.mode === 'shared' || state.mode === 'chk') return;
     /* 2026-12-18 성능: 대기열에 남은 카드가 있으면 다음 청크를 받기 전에 60장 먼저 이어 그린다.
        (스크롤 앵커링으로 sentinel 이 화면에 고정되지 않게 CSS overflow-anchor:none 을 두어서
-        한 묶음 그리면 sentinel 이 내려가 멈춘다 — 화면이 아직 짧아 sentinel 이 가까울 때만 계속 채운다.) */
+        한 묶음 그리면 sentinel 이 내려가 멈춘다 — 화면이 아직 짧아 sentinel 이 가까울 때만 계속 채운다.)
+       2026-12-22 개선 ③: «오늘 신상 전체 보기»(154건)처럼 다 읽은 목록(state.done)도 남은 카드를 스크롤할 때 이어 그린다. */
     if(pendingCards.length){
       flushPendingCards(CARD_BATCH);
-      if(!state.busy && !state.done && sentinel.getBoundingClientRect().top < window.innerHeight + 700) loadNext();
+      if(!pendingCards.length && state.done){ sentinel.style.display = 'none'; return; }
+      if(!state.busy && sentinel.getBoundingClientRect().top < window.innerHeight + 700) loadNext();
       return;
     }
+    if(state.done) return;
     if(seasonOn() && state.mode === 'feed'){ loadNextSeason(); return; }
     if(state.mode === 'acc'){ loadNextAcc(); return; }
     var total = chunkCount();
@@ -6125,6 +6238,7 @@ body.shared-view #wishSavePhotos{display:none !important}
           list = (list || []).filter(function(p){ return !skip[String(p.i)]; });
         }
       }
+      if(state.sSub) list = (list || []).filter(subcatHit);   /* 2026-12-22 개선 ②: 상의·하의·운동화만 */
       state.page++;
       if(state.sort === 'old') list = list.slice().reverse();
       enqueueCards(list);
@@ -6344,6 +6458,7 @@ body.shared-view #wishSavePhotos{display:none !important}
     clearSearchHash(); clearSearchInput();
     state.sGroup = null; state.sBrand = null;
     state.winter = false; state.holiday = false; state.week = false;
+    state.sSub = null;
     if(state.mode !== 'wish'){ wishCatFold = true; wishUnsel = {}; }   /* 2026-12-17 개선 #2: 찜 화면으로 새로 들어올 때는 탭을 접은 채로 */
     state.mode = 'wish'; state.q = ''; state.items = wishShown(); state.done = true; pendingCards = [];
     renderRecent();
@@ -6568,6 +6683,7 @@ body.shared-view #wishSavePhotos{display:none !important}
      이동한다. 목록으로 돌아올 때는 진입 전에 보던 맨 위 카드를 기준으로 위치를 되돌려,
      '최근 본 상품' 줄이 새로 생기는 등 위쪽 높이가 바뀌어도 같은 자리에 서게 한다. */
   var detailNav = null, savedScroll = null;
+  var detailListScope = null;   /* 2026-12-22 개선 ③: 돋보기 검색 결과에서 연 상세의 이전/다음 기준 목록 */
   var detailScope = null;   /* 이 상세를 보는 동안 이전/다음의 기준이 되는 범위(브랜드·카테고리/대분류) */
   var openPrefer = null;    /* 상세를 열 때 먼저 시도할 범위(카톡 링크 첫 진입 = 그 상품의 브랜드·카테고리) */
   function detailListFor(p){
@@ -6605,7 +6721,7 @@ body.shared-view #wishSavePhotos{display:none !important}
        밖에서 다른 자리로 옮겨지면 제자리로 되돌린다. */
   function restoreListScroll(){
     var rec = savedScroll; if(!rec) return;
-    var target = null, guardOn = false;
+    var target = null, guardOn = false, ended = false, timers = [];
     var htmlEl = document.documentElement;
     var prevAnchor = htmlEl.style.overflowAnchor;
     htmlEl.style.overflowAnchor = 'none';
@@ -6622,6 +6738,7 @@ body.shared-view #wishSavePhotos{display:none !important}
       return Math.max(0, Math.round(t));
     }
     function apply(){
+      if(ended) return;
       target = calc();
       guardOn = true;
       try{ window.scrollTo(0, target); }catch(e){}
@@ -6633,15 +6750,24 @@ body.shared-view #wishSavePhotos{display:none !important}
         try{ window.scrollTo(0, target); }catch(e){}
       }
     }
+    /* 2026-12-22 개선 ③: 손님이 화면을 만지기 시작하면(touchstart·wheel·pointerdown·keydown)
+       남은 타이머와 scroll 가드를 바로 풀어, 손님이 내리는 스크롤을 제자리로 되돌리지 않게 한다. */
+    var USER_EVTS = ['touchstart', 'wheel', 'pointerdown', 'keydown'];
+    function stop(){
+      if(ended) return;
+      ended = true; guardOn = false;
+      for(var ti=0; ti<timers.length; ti++){ clearTimeout(timers[ti]); }
+      timers = [];
+      window.removeEventListener('scroll', guard);
+      for(var ei=0; ei<USER_EVTS.length; ei++){ window.removeEventListener(USER_EVTS[ei], stop, true); }
+      htmlEl.style.overflowAnchor = prevAnchor;
+    }
     apply();
     var waits = [60, 160, 320, 600, 900, 1300];
-    for(var i=0;i<waits.length;i++) setTimeout(apply, waits[i]);
+    for(var i=0;i<waits.length;i++) timers.push(setTimeout(apply, waits[i]));
     window.addEventListener('scroll', guard, {passive:true});
-    setTimeout(function(){
-      guardOn = false;
-      window.removeEventListener('scroll', guard);
-      htmlEl.style.overflowAnchor = prevAnchor;
-    }, 2000);
+    for(var ui=0; ui<USER_EVTS.length; ui++){ window.addEventListener(USER_EVTS[ui], stop, {passive:true, capture:true}); }
+    timers.push(setTimeout(stop, 2000));
   }
   /* ---------------- 2026-12-11 개선 #1: 상세 이전/다음 — 카테고리 전체 기준 ----------------
      예전에는 화면에 불러온 목록(state.items, 첫 청크 418건)이 기준이라 가방 15,233건 중 418번째에서
@@ -6740,6 +6866,11 @@ body.shared-view #wishSavePhotos{display:none !important}
      위치를 아직 모르면(카톡 링크 첫 진입) 뒤에서 찾아 숫자만 다시 그린다. */
   function navFor(p, preferScope){
     var iid = String(p.i);
+    /* 2026-12-22 개선 ③: 돋보기(검색 오버레이)에서 상품을 열었을 때도 그 검색 결과 목록 안에서 이전/다음 */
+    if(detailListScope && detailListScope.length){
+      var dli = indexOfId(detailListScope, iid);
+      if(dli >= 0) return {type:'list', list:detailListScope, idx:dli};
+    }
     /* 1) 검색·찜·공유는 그 화면의 목록이 곧 기준이다(지금까지와 같다) */
     if(state.mode === 'search'){
       var si = indexOfId(searchHits, iid);
@@ -6958,7 +7089,7 @@ body.shared-view #wishSavePhotos{display:none !important}
     if(pushedId) pushedId = p.i;
   }
 
-  function openProduct(p, push, preferScope){
+  function openProduct(p, push, preferScope, navList){
     if(isDeleted(p)){ showToast('삭제된 게시글입니다'); return; }
     /* 지은님 전용 통계: 상품 상세를 열 때 그 상품 조회 1회 기록(세션당 상품마다 1번, 손님 화면 비노출) */
     if(!ADMIN) statProduct(p);
@@ -6966,6 +7097,8 @@ body.shared-view #wishSavePhotos{display:none !important}
     if(ADMIN && adminBar) adminFold(true);
     var wasOpen = !!(detail && !detail.hidden && cur);
     if(!wasOpen){ savedScroll = captureListScroll(); detailScope = null; }
+    if(navList !== undefined) detailListScope = (navList && navList.length) ? navList : null;
+    else if(!wasOpen) detailListScope = null;
     cur = p; galIdx = 0;
     openPrefer = preferScope || null;
     detailNav = navFor(p, openPrefer);
@@ -7375,7 +7508,6 @@ body.shared-view #wishSavePhotos{display:none !important}
         sideNavHTML()+
         /* 2026-12-16 개선 #3: 사진 장수 표기는 DETAIL 머리 한 곳으로 모은다 */
         '<div class="gal-tools">'+
-          '<button id="galSave" aria-label="사진 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v11"/><path d="M8 11.5l4 4 4-4"/><path d="M5 19h14"/></svg></button>'+
           '<button id="galShare" aria-label="사진 공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 15V4"/><path d="M8.5 7.5L12 4l3.5 3.5"/><path d="M5 13v6h14v-6"/></svg></button>'+
         '</div>'+
         '<div class="gdots" id="gdots"></div>'+
@@ -7672,7 +7804,8 @@ body.shared-view #wishSavePhotos{display:none !important}
     });
     var ddel = el('dDel');
     if(ddel) ddel.addEventListener('click', function(){ adminDelete(p, function(){ closeDetail(); }); });
-    el('galSave').addEventListener('click', function(){ savePhoto(imgs[galIdx] || imgs[0], p, galIdx); });
+    /* 2026-12-22 개선 ①: 상단 갤러리의 [사진 저장] 아이콘은 [대표 1장 저장]과 역할이 겹쳐 없앴다.
+       저장 버튼은 [대표 1장 저장](겉표지 1장) · 상세 컷마다 [이 사진 저장] · 하단 [사진 전체 저장]으로 나눈다. */
     /* 2026-12-10 개선 #2: [대표 사진 저장] — 상세 위 사진 영역의 첫 사진(겉표지)을 바로 내려받는다 */
     var dSaveCover = el('dSaveCover');
     if(dSaveCover) dSaveCover.addEventListener('click', function(){
@@ -7953,7 +8086,7 @@ body.shared-view #wishSavePhotos{display:none !important}
     setTimeout(function(){ if(!detail.classList.contains('on')){ detail.hidden = true; detail.innerHTML=''; } }, 300);
     cur = null;
     detailNav = null;
-    detailScope = null; openPrefer = null;
+    detailScope = null; openPrefer = null; detailListScope = null;
     syncDocTitle();
     renderRecent();
     restoreListScroll();
@@ -8818,6 +8951,8 @@ body.shared-view #wishSavePhotos{display:none !important}
      인스타 계정별: 지은님이 계정마다 프로필 링크에 ?from=계정이름 을 다르게 붙이면 src_ig_<계정> 으로 따로 쌓인다.
      (예: ?from=ohharinroom · ?from=ig_ohharinroom · ?utm_source=ohharinroom → 모두 src_ig_ohharinroom) */
   var STAT_SRC_ORDER = ['src_insta', 'src_kakao', 'src_naver', 'src_google', 'src_linktree', 'src_linkfly', 'src_direct', 'src_etc'];
+  /* 인스타 4계정 유입 경로: 방문자가 0명이어도 목록에 항상 0 / 0 으로 보인다(이 순서대로). */
+  var STAT_IG_PINNED = ['src_ig_6vivid', 'src_ig_cocolala01', 'src_ig_jina141692', 'src_ig_v0914'];
   var STAT_SRC_LABELS = { src_insta:'인스타그램', src_kakao:'카카오톡', src_naver:'네이버', src_google:'구글',
                           src_linktree:'링크트리', src_linkfly:'링크플라이', src_direct:'직접·링크', src_etc:'기타' };
   var STAT_SRC_NOTE = '인스타 계정별로 보려면 계정마다 프로필 링크 주소 뒤에 ?from=계정이름 을 붙여 주세요. 예: vividmk00.github.io/?from=ohharinroom (이름표가 없으면 인스타그램으로만 쌓입니다)';
@@ -8873,10 +9008,10 @@ body.shared-view #wishSavePhotos{display:none !important}
     if(/(^|\.)linkfly\.to$/.test(h)) return 'linkfly';
     return '';
   }
-  /* 판별 순서: ① 링크 파라미터 → ② 앱 UA → ③ referrer → ④ 직접 방문 */
+  /* 판별 순서: ① 링크 파라미터(from·utm_source·ref) → ② 앱 UA → ③ referrer → ④ 직접 방문 */
   function statSrcTag(){
     var out = '';
-    var q = statQuery('from') || statQuery('utm_source');
+    var q = statQuery('from') || statQuery('utm_source') || statQuery('ref');
     if(q) out = statSrcNorm(q);
     if(!out){
       var ua = '';
@@ -9120,17 +9255,22 @@ body.shared-view #wishSavePhotos{display:none !important}
   }
   function statSrcRows(day, all){
     var rows = [], seen = {}, i, k;
-    function add(key){
+    function add(key, keepZero){
       if(!key || seen[key]) return;
+      if(key.indexOf('src_ig_') === 0 && STAT_IG_PINNED.indexOf(key) < 0) return;
       seen[key] = 1;
       var d = Number(day[key]) || 0, a = Number(all[key]) || 0;
-      if(!d && !a) return;
+      if(!d && !a && !keepZero) return;
       var ord = STAT_SRC_ORDER.indexOf(key);
-      rows.push({ label: statSrcLabel(key), d: d, a: a, ord: ord < 0 ? 99 : ord });
+      var pi = STAT_IG_PINNED.indexOf(key);
+      if(pi >= 0) ord = 90 + pi;
+      else if(ord < 0) ord = 99;
+      rows.push({ label: statSrcLabel(key), d: d, a: a, ord: ord });
     }
     for(i=0;i<STAT_SRC_ORDER.length;i++) add(STAT_SRC_ORDER[i]);
     for(k in day){ if(k.indexOf('src_') === 0) add(k); }
     for(k in all){ if(k.indexOf('src_') === 0) add(k); }
+    for(i=0;i<STAT_IG_PINNED.length;i++) add(STAT_IG_PINNED[i], true);
     rows.sort(function(x, y){ return (y.d - x.d) || (y.a - x.a) || (x.ord - y.ord) || (x.label < y.label ? -1 : (x.label > y.label ? 1 : 0)); });
     return rows;
   }
@@ -10011,7 +10151,7 @@ body.shared-view #wishSavePhotos{display:none !important}
     var list = chkList(k);
     if(!list.length){ showToast('해당 상품이 없습니다'); return; }
     chkClose();
-    state.mode = 'chk'; state.chkKey = k; state.chkTitle = def.t;
+    state.mode = 'chk'; state.chkKey = k; state.chkTitle = def.t; state.sSub = null;
     state.q = ''; state.sGroup = null; state.sBrand = null;
     state.winter = false; state.holiday = false; state.week = false;
     state.group = '전체'; state.cat = null; state.brand = null; state.queue = null;
