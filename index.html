@@ -4887,7 +4887,7 @@ body.shared-view #wishSavePhotos{display:none !important}
     if(subEl){
       /* 2026-12-22 개선 ②: 의류(전체·상의·하의) · 신발(전체·운동화) 탭에만 세부 분류 칩 줄을 보여 준다.
          가방·악세사리는 칩 줄 없이 숨긴다. */
-      if(itemSubsOf(state.group) && state.mode === 'feed'){
+      if(itemSubsOf(state.group) && (state.mode === 'feed' || state.mode === 'brand' || state.mode === 'cat')){
         var subs = itemSubsOf(state.group);
         var subOn = state.sSub || '';
         var shtml = '<button class="tab'+(subOn ? '' : ' active')+'" data-sub="" data-g="'+esc(state.group)+'" title="'+esc(state.group)+' 전체">전체</button>';
@@ -5786,7 +5786,6 @@ body.shared-view #wishSavePhotos{display:none !important}
     state.winter = false; state.holiday = false; state.week = false;
     state.brand = label || null;
     state.cat = null;
-    state.sSub = null;
     state.q = '';
     state.queue = null;
     var base = (state.group === '전체') ? 'ALL ITEMS' : state.group;
@@ -5822,10 +5821,16 @@ body.shared-view #wishSavePhotos{display:none !important}
         base = label + (state.group === '전체' ? '' : ' · ' + state.group);
       }
     }
-    renderBrands(); renderCatMenu();
-    el('catName').textContent = base;
-    setCatCount(count);
-    reset(); updateLine(); loadNext(); loadMoreFill();
+    renderTabs(); renderBrands(); renderCatMenu();
+    if(state.sSub && itemSubsOf(state.group)){
+      base += ' · ' + state.sSub;
+      el('catName').textContent = base;
+      refreshViewSub();
+    } else {
+      el('catName').textContent = base;
+      setCatCount(count);
+      reset(); updateLine(); loadNext(); loadMoreFill();
+    }
     var cat = document.getElementById('catalog');
     if(cat && cat.getBoundingClientRect().top < 0) scrollCatalogIntoView();
     pushCatHash();   /* 2026-12-05 개선 #3: 브랜드 화면을 주소에 남긴다(#/b/샤넬) */
@@ -5882,14 +5887,14 @@ body.shared-view #wishSavePhotos{display:none !important}
   /* ---------------- 2026-12-22 개선 ②: 의류 상의·하의 / 신발 운동화 세부 분류 필터 ----------------
      분류는 검색 색인(data/s-clothes.json 11번째 칸 r[10] = '상의'|'하의', data/s-shoes.json r[10] = '운동화').
      검색이 아니라 현재 대분류 목록(data/n/clothes-*.json · shoes-*.json) 안에서 분류가 맞는 상품만 남긴다. */
-  var SUBCAT = {}, SUBCAT_CNT = {}, SUBCAT_P = {};
+  var SUBCAT = {}, SUBCAT_CNT = {}, SUBCAT_P = {}, SUBCAT_SLUG = {};
   function loadSubIndex(group){
     var key = groupKeyOf(group);
     if(key !== 'clothes' && key !== 'shoes') return Promise.resolve(null);
     if(SUBCAT[key]) return Promise.resolve(SUBCAT[key]);
     if(SUBCAT_P[key]) return SUBCAT_P[key];
     SUBCAT_P[key] = fetchJSON('data/s-' + key + '.json').then(function(rows){
-      var m = {}, cnt = {};
+      var m = {}, cnt = {}, byslug = {};
       (rows || []).forEach(function(r){
         if(!r) return;
         var sub = r[10] ? String(r[10]) : '';
@@ -5897,8 +5902,10 @@ body.shared-view #wishSavePhotos{display:none !important}
         if(r[3]) m[String(r[3])] = sub;
         if(r[5]) m['i:' + String(r[5])] = sub;
         cnt[sub] = (cnt[sub] || 0) + 1;
+        var sl = String(r[4] || '');
+        if(sl){ if(!byslug[sub]) byslug[sub] = {}; byslug[sub][sl] = (byslug[sub][sl] || 0) + 1; }
       });
-      SUBCAT[key] = m; SUBCAT_CNT[key] = cnt;
+      SUBCAT[key] = m; SUBCAT_CNT[key] = cnt; SUBCAT_SLUG[key] = byslug;
       return m;
     }).catch(function(){ SUBCAT_P[key] = null; return null; });
     return SUBCAT_P[key];
@@ -5914,8 +5921,57 @@ body.shared-view #wishSavePhotos{display:none !important}
     if(state.sSub === '운동화') return sub === '운동화';
     return sub === state.sSub;
   }
+  function viewBaseCount(){
+    if(state.mode === 'cat') return (CATS[state.cat] && CATS[state.cat].count) || 0;
+    if(state.mode === 'brand'){
+      var slugs = brandSlugsOf(state.brand || ''), n = 0;
+      slugs.forEach(function(s){ n += (CATS[s] && CATS[s].count) || 0; });
+      if(!slugs.length){
+        var chip = null; brandChips().forEach(function(c){ if(c.label === state.brand) chip = c; });
+        n = chip ? chip.count : 0;
+      }
+      return n;
+    }
+    return groupOf(state.group).count || 0;
+  }
+  function subCountForView(sub){
+    var key = groupKeyOf(state.group);
+    if(!sub) return viewBaseCount();
+    var sm = SUBCAT_SLUG[key];
+    if(!sm || !sm[sub]) return 0;
+    if(state.mode === 'brand' || state.mode === 'cat'){
+      var slugs = (state.mode === 'cat') ? [state.cat] : brandSlugsOf(state.brand || '');
+      var n = 0;
+      slugs.forEach(function(s){ n += (sm[sub] && sm[sub][s]) || 0; });
+      return n;
+    }
+    return (SUBCAT_CNT[key] || {})[sub] || 0;
+  }
+  function refreshViewSub(){
+    var key = groupKeyOf(state.group);
+    if(state.sSub && !SUBCAT[key]){
+      loadSubIndex(state.group).then(function(){ if(SUBCAT[key] && state.sSub) refreshViewSub(); });
+      return;
+    }
+    setCatCount(subCountForView(state.sSub));
+    reset(); updateLine(); loadNext(); loadMoreFill();
+  }
   function selectItemSub(group, sub){
     if(!META) return;
+    /* 2026-12-23 수리: 브랜드(카테고리)를 고른 화면에서도 세부 분류 칩이 보이고, 누르면 그 브랜드 안에서만 거른다 */
+    var keepView = (state.mode === 'brand' || state.mode === 'cat') && state.group === group;
+    if(keepView){
+      state.sSub = sub || null;
+      if(isInput){ isInput.value = ''; isSync(); }
+      renderTabs(); renderBrands(); renderCatMenu(); renderSeason();
+      if(state.mode === 'brand'){
+        el('catName').textContent = (state.brand || '') + (state.group === '전체' ? '' : ' · ' + state.group) + (state.sSub ? ' · ' + state.sSub : '');
+      } else {
+        el('catName').textContent = (CATS[state.cat] ? CATS[state.cat].label : '') + (state.sSub ? ' · ' + state.sSub : '');
+      }
+      refreshViewSub();
+      return;
+    }
     if(!sub){ selectGroup(group); return; }
     clearSearchHash(); clearSearchInput();
     state.sGroup = null; state.sBrand = null;
@@ -6146,12 +6202,12 @@ body.shared-view #wishSavePhotos{display:none !important}
       return;
     }
     if(state.mode === 'brand'){
-      resultText.innerHTML = '<b>'+esc(state.brand||'')+(state.group === '전체' ? '' : ' · '+esc(state.group))+'</b>';
+      resultText.innerHTML = '<b>'+esc(state.brand||'')+(state.group === '전체' ? '' : ' · '+esc(state.group))+(state.sSub ? ' · '+esc(state.sSub) : '')+'</b>';
       countText.textContent = feedShownText();
       return;
     }
     var label = state.cat ? (CATS[state.cat] ? CATS[state.cat].label : '') : (state.group === '전체' ? '신상품' : state.group + ' 신상품');
-    if(state.sSub) label = state.group + ' · ' + state.sSub;
+    if(state.sSub) label = (state.cat && CATS[state.cat] ? CATS[state.cat].label : state.group) + ' · ' + state.sSub;
     resultText.innerHTML = '<b>'+esc(label)+'</b>';
     countText.textContent = feedShownText();
   }
