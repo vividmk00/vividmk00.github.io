@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#faf9f6">
+<title>VIVID | LINK</title>
+<meta name="description" content="VIVID 공식 링크">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="naverbot" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23131313'/%3E%3Ctext x='32' y='45' font-family='Georgia' font-size='38' fill='%23c0a469' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E">
+<style>
+  :root{--ink:#131313;--muted:#8a8781;--line:#eceae4;--soft:#f4f2ed;--gold:#b99a64;--kakao:#fee500;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  body{
+    min-height:100vh;min-height:-webkit-fill-available;
+    background:linear-gradient(180deg,#faf9f6 0%,#f2f0ea 100%);
+    color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",-apple-system,BlinkMacSystemFont,sans-serif;
+    -webkit-font-smoothing:antialiased;letter-spacing:-.02em;line-height:1.45;word-break:keep-all;
+    display:flex;justify-content:center;align-items:flex-start;
+    padding:calc(40px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px));
+  }
+  .wrap{width:100%;max-width:420px;}
+  .wrap[hidden]{display:none;}
+  .brand{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-size:16px;font-weight:500;letter-spacing:.42em;text-indent:.42em;text-align:center;margin:0;color:var(--ink);}
+  .brand::after{content:"";display:block;width:26px;height:1px;background:var(--gold);margin:13px auto 0;}
+  .tag{margin:32px 0 22px;text-align:center;}
+  .tag b{display:block;font-size:23px;font-weight:800;letter-spacing:-.045em;line-height:1.3;}
+  .tag span{display:block;margin-top:8px;font-size:13px;color:#7c7a74;font-weight:400;}
+  .cards{display:flex;flex-direction:column;gap:12px;}
+  .card{
+    width:100%;display:flex;align-items:center;gap:14px;padding:18px 17px;
+    border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);
+    box-shadow:0 4px 14px rgba(20,20,20,.05);
+    font:inherit;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none;
+    transition:transform .12s ease,box-shadow .12s ease;
+  }
+  .card:active{transform:scale(.985);box-shadow:0 2px 8px rgba(20,20,20,.06);}
+  .card:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+  .ico{flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;}
+  .tx{flex:1;min-width:0;display:block;}
+  .t{display:block;font-size:15.5px;font-weight:700;letter-spacing:-.03em;line-height:1.4;}
+  .s{display:block;margin-top:3px;font-size:12px;font-weight:400;color:var(--muted);line-height:1.45;}
+  .go{flex:0 0 auto;color:#b6b3ab;display:flex;align-items:center;}
+  .go svg{width:18px;height:18px;display:block;}
+  .card.main{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.18);}
+  .card.main .ico{background:rgba(255,255,255,.11);}
+  .card.main .s{color:rgba(255,255,255,.62);}
+  .card.main .go{color:rgba(255,255,255,.75);}
+  .card.kakao .ico{background:var(--kakao);}
+  .foot{margin-top:26px;text-align:center;font-size:11.5px;color:#a39f97;letter-spacing:.01em;}
+  .loading{text-align:center;color:var(--muted);font-size:13px;padding:44px 0;}
+  .toast{
+    position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));
+    transform:translate(-50%,16px);max-width:calc(100vw - 40px);
+    padding:13px 18px;border-radius:14px;background:var(--ink);color:#fff;
+    font-size:13.5px;font-weight:600;line-height:1.45;text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:60;
+    box-shadow:0 8px 24px rgba(0,0,0,.25);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  /* ── 카톡 친구추가 안내 서브뷰 (/kakao/ 페이지와 동일 디자인) ── */
+  .kview{
+    position:fixed;inset:0;z-index:20;background:#fff;color:#121212;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;letter-spacing:-.02em;line-height:1.5;
+  }
+  .kview[hidden]{display:none;}
+  .khead{
+    position:sticky;top:0;z-index:2;display:flex;align-items:center;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
+    background:rgba(255,255,255,.95);border-bottom:1px solid #f1f1f1;
+  }
+  .kback{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:#121212;cursor:pointer;padding:0;flex:0 0 40px;}
+  .kback:active{background:#f4f4f4;}
+  .kback svg{width:22px;height:22px;display:block;}
+  .khead .kbrand{flex:1;text-align:center;padding-right:40px;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-size:15px;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;font-weight:500;}
+  .kin{width:100%;max-width:400px;margin:0 auto;padding:16px calc(22px + env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) calc(22px + env(safe-area-inset-left,0px));}
+  .koffer{margin:0;padding:20px 16px 18px;border-radius:20px;background:#121212;color:#fff;text-align:center;box-shadow:0 8px 22px rgba(18,18,18,.16);}
+  .koffer-label{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.22em;text-indent:.22em;color:rgba(255,255,255,.55);}
+  .koffer-main{margin:8px 0 0;font-size:27px;line-height:1.3;font-weight:800;letter-spacing:-.045em;word-break:keep-all;}
+  .koffer-main em{font-style:normal;display:inline-block;margin:2px 0 2px 2px;padding:1px 9px 3px;border-radius:10px;background:#ffe14d;color:#121212;font-size:30px;font-weight:800;letter-spacing:-.025em;vertical-align:middle;}
+  .koffer-sub{margin:9px 0 0;font-size:12px;line-height:1.55;color:rgba(255,255,255,.66);word-break:keep-all;}
+  .kidcard{margin:26px 0 0;border:1px solid #eaeaea;border-radius:18px;background:#f6f6f6;padding:20px 18px 18px;text-align:center;}
+  .kidlabel{display:block;font-size:11px;letter-spacing:.18em;color:#8a8a8a;font-weight:600;}
+  .kidvalue{display:block;margin-top:9px;font-size:33px;line-height:1.15;font-weight:700;letter-spacing:.11em;color:#121212;font-variant-numeric:tabular-nums;font-feature-settings:"zero" 1;-webkit-user-select:all;user-select:all;word-break:break-all;}
+  .kidhint{display:block;margin-top:8px;font-size:11.5px;color:#8a8a8a;letter-spacing:-.01em;}
+  .kbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;font-family:inherit;font-size:16px;font-weight:700;letter-spacing:-.02em;cursor:pointer;text-decoration:none;-webkit-appearance:none;appearance:none;transition:transform .12s ease,background-color .16s ease,opacity .16s ease;}
+  .kbtn:active{transform:scale(.985);}
+  .kbtn:focus{outline:none;}
+  .kbtn:focus-visible{outline:2px solid #121212;outline-offset:3px;border-radius:16px;}
+  .kcta{margin-top:16px;padding:18px 16px;background:#121212;color:#fff;box-shadow:0 6px 18px rgba(18,18,18,.16);}
+  .kcta svg{width:18px;height:18px;flex:0 0 auto;}
+  .kghost{margin-top:9px;padding:15px 16px;background:#fff;color:#121212;border:1px solid #dcdcdc;font-weight:600;font-size:14.5px;}
+  .kghost:active{background:#f6f6f6;}
+  .knote{margin:12px 2px 0;font-size:11.5px;line-height:1.6;color:#8a8a8a;text-align:center;word-break:keep-all;}
+  .ksteps{margin-top:30px;border-top:1px solid #eaeaea;padding-top:24px;}
+  .kstepstitle{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.02em;color:#121212;}
+  ol.kstep-list{list-style:none;margin:10px 0 0;padding:0;}
+  ol.kstep-list li{display:flex;gap:12px;padding:11px 0;align-items:flex-start;}
+  ol.kstep-list li + li{border-top:1px solid #f4f4f4;}
+  ol.kstep-list .knum{flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:#121212;color:#fff;font-size:11px;font-weight:700;line-height:21px;text-align:center;margin-top:1px;}
+  ol.kstep-list .ktxt{font-size:13.5px;line-height:1.6;color:#2b2b2b;word-break:keep-all;}
+  ol.kstep-list .ktxt b{font-weight:700;color:#121212;}
+  .kfoot{margin:26px 0 0;padding-bottom:6px;text-align:center;font-size:10.5px;letter-spacing:.14em;color:#b5b5b5;}
+  .kfoot .kfserif{font-family:"Cormorant Garamond",Georgia,serif;letter-spacing:.3em;font-size:11px;}
+  @media (max-height:680px){
+    .kidvalue{font-size:32px;}
+    .koffer{padding:16px 14px 15px;}
+    .koffer-main{font-size:22px;}
+    .koffer-main em{font-size:24px;}
+    .ksteps{margin-top:24px;padding-top:20px;}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;}}
+</style>
+</head>
+<body>
+<main class="wrap" id="linkView">
+  <p class="brand">VIVID</p>
+  <div class="tag"><b>VIVID</b><span>공식 링크</span></div>
+  <div class="cards" id="cards"><div class="loading">불러오는 중…</div></div>
+  <p class="foot">© VIVID</p>
+</main>
+
+<!-- 카톡 친구추가 안내 서브뷰: 두 번째 카드 클릭 시 즉시 전환 -->
+<div class="kview" id="kakaoView" hidden>
+  <div class="khead">
+    <button type="button" class="kback" id="kBack" aria-label="뒤로 가기">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5.5L8.5 12 15 18.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <span class="kbrand">VIVID</span>
+  </div>
+  <div class="kin">
+    <section class="koffer" aria-label="카카오톡 친구 추가 할인 안내">
+      <span class="koffer-label">FRIEND EVENT</span>
+      <p class="koffer-main">🎁 친추 시 <em>1만원 할인</em></p>
+      <p class="koffer-sub">카카오톡 친구 추가하고 문의하면 1만원 할인해 드려요</p>
+    </section>
+
+    <section class="kidcard" aria-label="카카오톡 아이디">
+      <span class="kidlabel">KAKAO ID</span>
+      <span class="kidvalue" id="kKakaoId"></span>
+      <span class="kidhint">아이디를 눌러도 선택됩니다</span>
+    </section>
+
+    <a class="kbtn kcta" id="kMainBtn" href="#" role="button" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3.5" y="8.5" width="12" height="12" rx="2.6" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M8.5 8.5V6.1A2.6 2.6 0 0 1 11.1 3.5h7.3A2.6 2.6 0 0 1 21 6.1v7.3a2.6 2.6 0 0 1-2.6 2.6h-2.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+      <span>아이디 복사하고 카톡 열기</span>
+    </a>
+    <button type="button" class="kbtn kghost" id="kCopyBtn">아이디만 복사하기</button>
+
+    <p class="knote">카카오톡이 자동으로 열리지 않으면, 복사된 아이디를 카카오톡에 붙여넣어 주세요.</p>
+
+    <section class="ksteps">
+      <h2 class="kstepstitle">이용 방법 (3단계)</h2>
+      <ol class="kstep-list">
+        <li><span class="knum">1</span><span class="ktxt">위 버튼을 눌러 아이디 <b id="kStepId"></b> 복사</span></li>
+        <li><span class="knum">2</span><span class="ktxt">카카오톡 상단 <b>친구 추가(+)</b> → <b>ID로 추가</b></span></li>
+        <li><span class="knum">3</span><span class="ktxt">복사한 아이디를 붙여넣고 채팅으로 문의</span></li>
+      </ol>
+    </section>
+
+    <p class="kfoot"><span class="kfserif">VIVID</span> · SELECTED SHOWROOM</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  var CFG_B64 = "eyJzaXRlIjoiaHR0cHM6Ly82dml2aWRtay11aS5naXRodWIuaW8vP3V0bV9zb3VyY2U9aWdfamluYTE0MTYiLCJrYWthbyI6InZpdmlkMDc4IiwiYXBwIjoia2FrYW90YWxrOi8vIiwiYXBwQW5kcm9pZCI6ImludGVudDovLyNJbnRlbnQ7c2NoZW1lPWtha2FvdGFsaztwYWNrYWdlPWNvbS5rYWthby50YWxrO2VuZCIsImNoYXQiOiJodHRwczovL29wZW4ua2FrYW8uY29tL28vczVwWFh5SGUiLCJjYXJkcyI6eyJzaXRlIjp7ImljbyI6IvCfjJAiLCJ0aXRsZSI6IuyCrOydtO2KuOuhnCDsnbTrj5kiLCJzdWIiOiJWSVZJRCDsh7zro7gg7KCE7LK0IOyDge2SiCDrs7TquLAifSwia2FrYW8iOnsiaWNvIjoi8J+SrCIsInRpdGxlIjoi7Lm07YahIElEOiB2aXZpZDA3OCIsInN1YiI6Iuy2lOqwgCDsi5wgMeunjCDtlaDsnbggwrcg64iM65+s7IScIOuzteyCrCDtm4Qg7Lm07YahIOyXtOq4sCJ9LCJjaGF0Ijp7ImljbyI6IvCfkqwiLCJ0aXRsZSI6IuyYpO2UiOyxhO2MhSDrsJTroZzqsIDquLAiLCJzdWIiOiLsubTsubTsmKTthqEg7Jik7ZSI7LGE7YyF7Jy866GcIOuwlOuhnCDrrLjsnZjtlZjquLAifX0sImNvcGllZCI6IuKckyB2aXZpZDA3OCDrs7Xsgqwg7JmE66OMISDsubTthqHsl5DshJwg7Lmc6rWsIOy2lOqwgO2VtCDso7zshLjsmpQuIiwiY29weUZhaWwiOiLrs7XsgqzqsIAg7JWIIOuQmOuptCDsubTthqEgSUQgdml2aWQwNzgg7J2EIOq4uOqyjCDriIzrn6wg7KeB7KCRIOuzteyCrO2VtCDso7zshLjsmpQuIn0=";
+  function b64utf8(s){
+    try{
+      var bin = atob(s), bytes = new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+      if(typeof TextDecoder === 'function') return new TextDecoder('utf-8').decode(bytes);
+      return decodeURIComponent(escape(bin));
+    }catch(e){ return ''; }
+  }
+  var CFG = null;
+  try{ CFG = JSON.parse(b64utf8(CFG_B64)); }catch(e){ CFG = null; }
+  if(!CFG) return;
+
+  var ua = navigator.userAgent || '';
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var cards = document.getElementById('cards');
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 3400);
+  }
+
+  /* iOS(WKWebView)·구형 안드로이드 인앱 브라우저용 복사 */
+  function legacyCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0';
+    ta.style.width = '1px'; ta.style.height = '1px'; ta.style.padding = '0';
+    ta.style.border = '0'; ta.style.outline = '0'; ta.style.boxShadow = 'none';
+    ta.style.background = 'transparent'; ta.style.opacity = '0'; ta.style.fontSize = '16px';
+    document.body.appendChild(ta);
+    var ok = false;
+    try{
+      if(isIOS){
+        ta.contentEditable = 'true'; ta.readOnly = false;
+        var range = document.createRange(); range.selectNodeContents(ta);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        ta.setSelectionRange(0, 999999);
+      } else {
+        ta.focus(); ta.select(); ta.setSelectionRange(0, 999999);
+      }
+      ok = document.execCommand('copy');
+    }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyNow(text){
+    var ok = false;
+    try{ ok = legacyCopy(text); }catch(e){ ok = false; }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        var p = navigator.clipboard.writeText(text);
+        if(p && p.catch) p.catch(function(){});
+      }
+    }catch(e){}
+    return ok;
+  }
+
+  var CHEV = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5.5L15.5 12 9 18.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8.5" y="8.5" width="10.5" height="11" rx="2.2" stroke="currentColor" stroke-width="1.7"/><path d="M15.2 8.5V6.7A2.2 2.2 0 0 0 13 4.5H7.2A2.2 2.2 0 0 0 5 6.7v7.4a2.2 2.2 0 0 0 2.2 2.2h1.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
+  function makeCard(opt){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'card' + (opt.cls ? ' ' + opt.cls : '');
+    b.setAttribute('aria-label', opt.aria || opt.title);
+    var ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = opt.ico;
+    var tx = document.createElement('span'); tx.className = 'tx';
+    var t = document.createElement('span'); t.className = 't'; t.textContent = opt.title;
+    var s = document.createElement('span'); s.className = 's'; s.textContent = opt.sub;
+    tx.appendChild(t); tx.appendChild(s);
+    var go = document.createElement('span'); go.className = 'go'; go.innerHTML = opt.icon || CHEV;
+    b.appendChild(ico); b.appendChild(tx); b.appendChild(go);
+    return b;
+  }
+
+  /* ── 서브뷰 전환 ── */
+  var linkView = document.getElementById('linkView');
+  var kview = document.getElementById('kakaoView');
+  var kBack = document.getElementById('kBack');
+  function showKakao(){
+    linkView.hidden = true;
+    kview.hidden = false;
+    kview.scrollTop = 0;
+    window.scrollTo(0, 0);
+    try{ if(!(history.state && history.state.v === 'kakao')) history.pushState({v:'kakao'}, ''); }catch(e){}
+  }
+  function showLink(){
+    kview.hidden = true;
+    linkView.hidden = false;
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('popstate', function(){ if(!kview.hidden) showLink(); });
+  kBack.addEventListener('click', function(){
+    if(history.state && history.state.v === 'kakao'){ history.back(); }
+    else { showLink(); }
+  });
+
+  /* 서브뷰 텍스트·앱 스킴은 모두 Base64 CFG 에서만 채운다 (HTML 평문 노출 금지) */
+  var kKakaoId = document.getElementById('kKakaoId');
+  var kStepId = document.getElementById('kStepId');
+  var kMainBtn = document.getElementById('kMainBtn');
+  var kCopyBtn = document.getElementById('kCopyBtn');
+  if(kKakaoId) kKakaoId.textContent = CFG.kakao;
+  if(kStepId) kStepId.textContent = CFG.kakao;
+  var appUrl = isAndroid ? (CFG.appAndroid || CFG.app) : CFG.app;
+  if(kMainBtn && appUrl) kMainBtn.setAttribute('href', appUrl);
+
+  var kBusy = false;
+  if(kMainBtn) kMainBtn.addEventListener('click', function(){
+    if(kBusy) return; kBusy = true;
+    showToast(copyNow(CFG.kakao) ? CFG.copied : CFG.copyFail);
+    /* <a> 기본 이동으로 앱 스킴이 곧바로 열린다 */
+    setTimeout(function(){ kBusy = false; }, 700);
+  });
+  if(kCopyBtn) kCopyBtn.addEventListener('click', function(){
+    if(kBusy) return; kBusy = true;
+    showToast(copyNow(CFG.kakao) ? CFG.copied : CFG.copyFail);
+    setTimeout(function(){ kBusy = false; }, 700);
+  });
+
+  var c = CFG.cards;
+  var siteCard = makeCard({ico:c.site.ico, title:c.site.title, sub:c.site.sub, cls:'main', aria:c.site.title});
+  siteCard.id = 'siteCard';
+  siteCard.addEventListener('click', function(){ location.href = CFG.site; });
+
+  var kakaoCard = makeCard({ico:c.kakao.ico, title:c.kakao.title, sub:c.kakao.sub, cls:'kakao', aria:c.kakao.title, icon:COPY_ICON});
+  kakaoCard.id = 'kakaoCard';
+  kakaoCard.addEventListener('click', function(){ showKakao(); });
+
+  var chatCard = makeCard({ico:c.chat.ico, title:c.chat.title, sub:c.chat.sub, aria:c.chat.title});
+  chatCard.id = 'chatCard';
+  chatCard.addEventListener('click', function(){
+    /* 클릭 제스처 안에서 바로 이동 (인앱 브라우저 팝업 차단 없이 열림) */
+    location.href = CFG.chat;
+  });
+
+  cards.innerHTML = '';
+  cards.appendChild(siteCard);
+  cards.appendChild(kakaoCard);
+  cards.appendChild(chatCard);
+})();
+</script>
+</body>
+</html>
