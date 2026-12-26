@@ -319,13 +319,13 @@
   if(kMainBtn) kMainBtn.addEventListener('click', function(){
     if(kBusy) return; kBusy = true;
     showToast(copyNow(CFG.kakao) ? CFG.copied : CFG.copyFail);
-    /* <a> 기본 이동(href = appAndroid)으로 intent://launch 를 즉시 실행한다 — preventDefault 금지 */
+    /* <a> 기본 이동(href = appAndroid)으로 앱 스킴을 즉시 실행한다 — preventDefault 금지 */
     if(isAndroid){
       kLeftPage = false;
       if(kFallbackT1) clearTimeout(kFallbackT1);
       if(kFallbackT2) clearTimeout(kFallbackT2);
       kFallbackT1 = setTimeout(function(){
-        /* 900ms 안에 앱 전환이 감지되지 않으면 kakaotalk://launch 를 사용자 제스처 직후 1회 보조 시도 */
+        /* 900ms 안에 앱 전환이 감지되지 않으면 보조 스킴(CFG.app + launch)을 1회 시도 */
         if(kLeftPage || document.hidden) return;
         try{ if(CFG.app) location.href = CFG.app + 'launch'; }catch(e){}
       }, 900);
