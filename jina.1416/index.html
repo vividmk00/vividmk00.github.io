@@ -100,6 +100,12 @@
   .kghost{margin-top:9px;padding:15px 16px;background:#fff;color:#121212;border:1px solid #dcdcdc;font-weight:600;font-size:14.5px;}
   .kghost:active{background:#f6f6f6;}
   .knote{margin:12px 2px 0;font-size:11.5px;line-height:1.6;color:#8a8a8a;text-align:center;word-break:keep-all;}
+  .kfallback{margin-top:12px;padding:14px 12px 12px;border:1px solid #f2df6d;border-radius:16px;background:#fff8d2;text-align:center;}
+  .kfallback[hidden]{display:none;}
+  .kchatalt{padding:15px 14px;background:#fee500;color:#121212;font-size:15px;box-shadow:0 4px 12px rgba(180,150,0,.16);}
+  .kchatalt:active{background:#f7dd00;}
+  .kfallback-note{margin:10px 4px 0;font-size:11.5px;line-height:1.55;color:#6b5a12;word-break:keep-all;}
+  .kfallback-note b{font-weight:700;color:#4a3d08;}
   .ksteps{margin-top:30px;border-top:1px solid #eaeaea;padding-top:24px;}
   .kstepstitle{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.02em;color:#121212;}
   ol.kstep-list{list-style:none;margin:10px 0 0;padding:0;}
@@ -158,6 +164,11 @@
     </a>
     <button type="button" class="kbtn kghost" id="kCopyBtn">아이디만 복사하기</button>
 
+    <section class="kfallback" id="kFallback" hidden aria-label="카카오톡이 열리지 않을 때 안내">
+      <a class="kbtn kchatalt" id="kChatFallback" href="#" rel="noopener">앱이 안 열리나요? 오픈채팅으로 카톡 열기</a>
+      <p class="kfallback-note">카카오톡이 자동으로 열리지 않으면 브라우저 메뉴에서 <b>외부 브라우저로 열어주세요</b>를 선택해 다시 눌러 주세요.</p>
+    </section>
+
     <p class="knote">카카오톡이 자동으로 열리지 않으면, 복사된 아이디를 카카오톡에 붙여넣어 주세요.</p>
 
     <section class="ksteps">
@@ -176,7 +187,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
-  var CFG_B64 = "eyJzaXRlIjoiaHR0cHM6Ly82dml2aWRtay11aS5naXRodWIuaW8vP3V0bV9zb3VyY2U9aWdfamluYTE0MTYiLCJrYWthbyI6InZpdmlkMDc4IiwiYXBwIjoia2FrYW90YWxrOi8vIiwiYXBwQW5kcm9pZCI6ImludGVudDovLyNJbnRlbnQ7c2NoZW1lPWtha2FvdGFsaztwYWNrYWdlPWNvbS5rYWthby50YWxrO2VuZCIsImNoYXQiOiJodHRwczovL29wZW4ua2FrYW8uY29tL28vczVwWFh5SGUiLCJjYXJkcyI6eyJzaXRlIjp7ImljbyI6IvCfjJAiLCJ0aXRsZSI6IuyCrOydtO2KuOuhnCDsnbTrj5kiLCJzdWIiOiJWSVZJRCDsh7zro7gg7KCE7LK0IOyDge2SiCDrs7TquLAifSwia2FrYW8iOnsiaWNvIjoi8J+SrCIsInRpdGxlIjoi7Lm07YahIElEOiB2aXZpZDA3OCIsInN1YiI6Iuy2lOqwgCDsi5wgMeunjCDtlaDsnbggwrcg64iM65+s7IScIOuzteyCrCDtm4Qg7Lm07YahIOyXtOq4sCJ9LCJjaGF0Ijp7ImljbyI6IvCfkqwiLCJ0aXRsZSI6IuyYpO2UiOyxhO2MhSDrsJTroZzqsIDquLAiLCJzdWIiOiLsubTsubTsmKTthqEg7Jik7ZSI7LGE7YyF7Jy866GcIOuwlOuhnCDrrLjsnZjtlZjquLAifX0sImNvcGllZCI6IuKckyB2aXZpZDA3OCDrs7Xsgqwg7JmE66OMISDsubTthqHsl5DshJwg7Lmc6rWsIOy2lOqwgO2VtCDso7zshLjsmpQuIiwiY29weUZhaWwiOiLrs7XsgqzqsIAg7JWIIOuQmOuptCDsubTthqEgSUQgdml2aWQwNzgg7J2EIOq4uOqyjCDriIzrn6wg7KeB7KCRIOuzteyCrO2VtCDso7zshLjsmpQuIn0=";
+  var CFG_B64 = "eyJzaXRlIjoiaHR0cHM6Ly82dml2aWRtay11aS5naXRodWIuaW8vP3V0bV9zb3VyY2U9aWdfamluYTE0MTYiLCJrYWthbyI6InZpdmlkMDc4IiwiYXBwIjoia2FrYW90YWxrOi8vIiwiYXBwQW5kcm9pZCI6ImludGVudDovL2xhdW5jaCNJbnRlbnQ7c2NoZW1lPWtha2FvdGFsazthY3Rpb249YW5kcm9pZC5pbnRlbnQuYWN0aW9uLlZJRVc7Y2F0ZWdvcnk9YW5kcm9pZC5pbnRlbnQuY2F0ZWdvcnkuQlJPV1NBQkxFO3BhY2thZ2U9Y29tLmtha2FvLnRhbGs7ZW5kIiwiY2hhdCI6Imh0dHBzOi8vb3Blbi5rYWthby5jb20vby9zNXBYWHlIZSIsImNhcmRzIjp7InNpdGUiOnsiaWNvIjoi8J+MkCIsInRpdGxlIjoi7IKs7J207Yq466GcIOydtOuPmSIsInN1YiI6IlZJVklEIOyHvOujuCDsoITssrQg7IOB7ZKIIOuztOq4sCJ9LCJrYWthbyI6eyJpY28iOiLwn5KsIiwidGl0bGUiOiLsubTthqEgSUQ6IHZpdmlkMDc4Iiwic3ViIjoi7LaU6rCAIOyLnCAx66eMIO2VoOyduCDCtyDriIzrn6zshJwg67O17IKsIO2bhCDsubTthqEg7Je06riwIn0sImNoYXQiOnsiaWNvIjoi8J+SrCIsInRpdGxlIjoi7Jik7ZSI7LGE7YyFIOuwlOuhnOqwgOq4sCIsInN1YiI6Iuy5tOy5tOyYpO2GoSDsmKTtlIjssYTtjIXsnLzroZwg67CU66GcIOusuOydmO2VmOq4sCJ9fSwiY29waWVkIjoi4pyTIHZpdmlkMDc4IOuzteyCrCDsmYTro4whIOy5tO2GoeyXkOyEnCDsuZzqtawg7LaU6rCA7ZW0IOyjvOyEuOyalC4iLCJjb3B5RmFpbCI6IuuzteyCrOqwgCDslYgg65CY66m0IOy5tO2GoSBJRCB2aXZpZDA3OCDsnYQg6ri46rKMIOuIjOufrCDsp4HsoJEg67O17IKs7ZW0IOyjvOyEuOyalC4ifQ==";
   function b64utf8(s){
     try{
       var bin = atob(s), bytes = new Uint8Array(bin.length);
@@ -290,11 +301,40 @@
   var appUrl = isAndroid ? (CFG.appAndroid || CFG.app) : CFG.app;
   if(kMainBtn && appUrl) kMainBtn.setAttribute('href', appUrl);
 
-  var kBusy = false;
+  var kFallback = document.getElementById('kFallback');
+  var kChatFallback = document.getElementById('kChatFallback');
+  if(kChatFallback && CFG.chat) kChatFallback.setAttribute('href', CFG.chat);
+  function showKakaoFallback(){
+    if(!kFallback || !kFallback.hidden) return;
+    kFallback.hidden = false;
+    try{ if(kFallback.scrollIntoView) kFallback.scrollIntoView({block:'nearest'}); }catch(e){}
+  }
+
+  /* 카톡 앱 전환 감지: visibilitychange / pagehide */
+  var kLeftPage = false;
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) kLeftPage = true; });
+  window.addEventListener('pagehide', function(){ kLeftPage = true; });
+
+  var kBusy = false, kFallbackT1 = null, kFallbackT2 = null;
   if(kMainBtn) kMainBtn.addEventListener('click', function(){
     if(kBusy) return; kBusy = true;
     showToast(copyNow(CFG.kakao) ? CFG.copied : CFG.copyFail);
-    /* <a> 기본 이동으로 앱 스킴이 곧바로 열린다 */
+    /* <a> 기본 이동(href = appAndroid)으로 intent://launch 를 즉시 실행한다 — preventDefault 금지 */
+    if(isAndroid){
+      kLeftPage = false;
+      if(kFallbackT1) clearTimeout(kFallbackT1);
+      if(kFallbackT2) clearTimeout(kFallbackT2);
+      kFallbackT1 = setTimeout(function(){
+        /* 900ms 안에 앱 전환이 감지되지 않으면 kakaotalk://launch 를 사용자 제스처 직후 1회 보조 시도 */
+        if(kLeftPage || document.hidden) return;
+        try{ if(CFG.app) location.href = CFG.app + 'launch'; }catch(e){}
+      }, 900);
+      kFallbackT2 = setTimeout(function(){
+        /* 1,800ms 후에도 화면에 남아 있으면(인앱 브라우저가 스킴을 차단) 노란 보조 안내 노출 */
+        if(kLeftPage || document.hidden) return;
+        showKakaoFallback();
+      }, 1800);
+    }
     setTimeout(function(){ kBusy = false; }, 700);
   });
   if(kCopyBtn) kCopyBtn.addEventListener('click', function(){
