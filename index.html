@@ -546,7 +546,6 @@ footer .copy{margin-top:34px;padding-top:18px;border-top:1px solid var(--line-so
 .d-cta[hidden]{display:none}
 .d-cta .hint{flex:1;font-size:9px;line-height:1.6;color:#a0a0a0;min-width:0;letter-spacing:.02em}
 .d-cta .hint b{display:block;color:#2b2b2b;font-weight:500;font-size:10.5px;margin-bottom:2px;letter-spacing:.02em}
-/* 2026-12-12 개선 #3: 상품명 아래 12/25 10% 할인 띠 — 가방·신발 상세에만, 12/25 23:59까지 */
 .d-deal{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 10px;padding:6px 9px;
   background:linear-gradient(90deg,rgba(201,169,110,.18),rgba(201,169,110,.04));border-left:2px solid var(--accent)}
 .d-deal .dd-badge{flex:none;padding:3px 6px;background:var(--accent);color:#FFFCF4;font-size:10px;font-weight:700;
@@ -713,7 +712,7 @@ footer .copy{margin-top:34px;padding-top:18px;border-top:1px solid var(--line-so
   font-size:10.5px;letter-spacing:.02em;line-height:1.4;text-align:center}
 .topnote .tn-dot{width:4px;height:4px;border-radius:50%;background:var(--kakao-bg);flex:none}
 .topnote .tn-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none;min-width:0;font-weight:300;transition:opacity .22s ease,transform .22s ease}
-/* 2026-12-16 개선 #4: 상단 띠 안내를 4초 간격으로 교대 — 카톡 친구 추가 1만원 할인을 사이트에서도 알린다 */
+/* 2026-12-16 개선 #4: 상단 띠 안내를 4초 간격으로 교대한다 */
 /* 2026-12-17 개선 #1: 상단 띠 문구가 바뀔 때 글자가 비어 보이던 전환 공백을 없앤다.
    글자는 먼저 바꾸고(빈 순간 0) 살짝 떠오르며 밝아지기만 한다. */
 .topnote .tn-t.tn-in{animation:tnIn .26s ease}
@@ -1195,9 +1194,7 @@ footer .f-kakao{background:var(--gold);color:#12271F}
    ===================================================================== */
 .d-nav[hidden]{display:none}
 .season .chip.hide{display:none}
-/* 개선 #4: 🎁 12/25 홀리데이 10% 할인 모아보기 칩 (가방·신발) */
 .chip.holiday-chip{background:var(--paper);border-color:rgba(192,164,105,.58);color:#3A4A40}
-/* 2026-12-17 개선 #1: flex 칸 사이 공백이 사라져 '12/25홀리데이10% 할인'처럼 붙던 것을 한 덩어리 글자로 유지 */
 .chip.holiday-chip .hol-txt-short{display:none}
 .chip.holiday-chip .gift{font-size:11px;margin-right:5px;line-height:1}
 .chip.holiday-chip .hn{margin-left:7px;padding-left:7px;border-left:1px solid rgba(192,164,105,.44);font-size:9.5px;letter-spacing:.04em;color:#8E7B52}
@@ -1343,7 +1340,7 @@ body.promo-open .mbar{display:none}
 
 /* ===== 2026-12-18 개선안 3가지 (지은님 "123 다" 승인) =====
    ① 상세 상단 돋보기  ② 검색 결과 끝·0건 '사진으로 찾아드려요' 카톡 카드
-   ③ 사이즈 버튼 시인성 + '카톡 친구 추가하면 1만원 할인' 안내 클릭
+   ③ 사이즈 버튼 시인성
    색은 이 사이트의 테마 변수(--paper·--line·--accent·--gold·--ink·--muted)만 쓴다. */
 
 /* ① 상세 상단 돋보기 — 검색창(.sp)이 상세(z90)·하단 카톡바(z95)보다 위에 뜨게 한다 */
@@ -1395,7 +1392,6 @@ body.promo-open .mbar{display:none}
 .vs-chip.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700;
   box-shadow:0 0 0 2px rgba(192,164,105,.32)}
 
-/* ③-2 '카톡 친구 추가하면 1만원 할인' 안내 — 누를 수 있는 버튼으로 */
 .d-note{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
   font-family:inherit;text-align:left;cursor:pointer;border:1px solid rgba(192,164,105,.5);background:var(--accent-soft);
   transition:border-color .15s,background .15s}
@@ -1585,7 +1581,7 @@ window.vividPushState = function(st, url){
 <div class="topbar" id="topbar">
 <a class="topnote" href="#" data-kk>
   <span class="tn-dot"></span>
-  <span class="tn-t" id="tnMsg" data-alt="카톡 친구 추가하면 1만원 할인">사이트에 없는 상품도 사진만 주시면 찾아드립니다</span>
+  <span class="tn-t" id="tnMsg">사이트에 없는 상품도 사진만 주시면 찾아드립니다</span>
   <span class="tn-a"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.9 3 2.8 6.2 2.8 10.2c0 2.5 1.6 4.7 4.1 6.2l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.4.1.9.1 1.3.1 5.1 0 9.2-3.2 9.2-7.5S17.1 3 12 3z"/></svg><span>카톡 문의</span></span>
 </a>
 
@@ -1706,10 +1702,8 @@ window.vividPushState = function(st, url){
       <nav class="season hide" id="seasonBar" aria-label="빠른 모아보기">
         <button type="button" class="chip week-chip" id="weekChip" aria-pressed="false" aria-label="최근 7일 안에 올라온 신상품만 모아보기"><span class="wk-dot" aria-hidden="true"></span><span id="weekLbl">이번 주 신상</span><span class="n" id="weekN"></span></button>
         <button type="button" class="chip season-chip" id="winterChip" aria-pressed="false"><span class="snow" aria-hidden="true">❄️</span>겨울 모아보기<span class="n" id="winterN"></span></button>
-        <button type="button" class="chip season-chip holiday-chip" id="holidayChip" aria-pressed="false" aria-label="12월 25일까지 가방·신발 10% 할인 상품 모아보기"><span class="gift" aria-hidden="true">🎁</span><span class="hol-txt">12/25 홀리데이 10% 할인</span><span class="hol-txt-short">12/25 10% 할인</span><span class="hn"><span class="hn-cat">가방·신발 </span><b id="holidayN"></b></span></button>
         <span class="season-hint hide" id="weekHint">다시 누르면 전체 상품</span>
         <span class="season-hint hide" id="winterHint">다시 누르면 전체 상품</span>
-        <span class="season-hint hide" id="holidayHint">다시 누르면 전체 상품</span>
       </nav>
       <!-- 2026-12-15 개선 #3: '이번 주 신상'을 골랐을 때만 나오는 날짜 칩 줄 -->
       <div class="weekdays hide" id="weekDays" role="group" aria-label="이번 주 신상 날짜별로 보기"></div>
@@ -2014,7 +2008,7 @@ window.vividPushState = function(st, url){
   var GAL_MAX = 3;
   var META = null, CATS = {}, GRP = {};
   var state = {group:'전체', cat:null, brand:null, queue:null, q:'', mode:'feed', page:0, items:[], busy:false, done:false, sort:'new',
-               sGroup:null, sBrand:null, gen:0, winter:false, holiday:false, week:false, weekDay:0, weekToday:false, sview:'list', sSub:null};   /* winter: ❄️ 겨울 모아보기 (2026-12-10 개선 #3) · holiday: 🎁 12/25 홀리데이 할인 (2026-12-11) · sview: 검색 결과 보기 'list' 목록 / 'photo' 사진 (2026-12-14 개선 #1) */
+               sGroup:null, sBrand:null, gen:0, winter:false, holiday:false, week:false, weekDay:0, weekToday:false, sview:'list', sSub:null};   /* winter: ❄️ 겨울 모아보기 (2026-12-10 개선 #3) · sview: 검색 결과 보기 'list' 목록 / 'photo' 사진 (2026-12-14 개선 #1) */
   /* 2026-12-18 성능: 큰 청크(all-0.json 등)를 한 번에 다 그리지 않고 60장씩 나눠 그린다.
      아직 그리지 않은 카드는 pendingCards 에 쌓아 두고 스크롤(sentinel)·loadNext() 때 이어 그린다. */
   /* 2026-12-24 성능: 첫 화면에서 카드 60장(사진 60장)이 한꺼번에 내려받아 LTE 대역폭을 나눠 먹던 것을
@@ -3124,7 +3118,7 @@ window.vividPushState = function(st, url){
     setTimeout(function(){ try{ catRefreshStored(); }catch(e){} }, 2200);
     /* 2026-12-22 성능 ①: 홈 1.5초 뒤 검색 색인(약 2.8MB)을 무조건 미리 받던 타이머를 없앴다 —
        돋보기를 열거나 검색창에 포커스할 때(openSearch·input focus), 세부 품목(상의·하의·운동화)을 눌렀을 때
-       (loadSubIndex), 겨울·홀리데이 모아보기와 검색을 실제로 쓸 때만 받는다. 이미 받은 색인은 메모리에 재사용한다. */
+       (loadSubIndex), 겨울 모아보기와 검색을 실제로 쓸 때만 받는다. 이미 받은 색인은 메모리에 재사용한다. */
   }).catch(function(){
     grid.innerHTML = '<div class="empty"><div class="big">연결이 잠시 끊겼어요</div>' +
       '<p>상품 목록을 불러오지 못했습니다.<br>잠시 후 다시 시도해 주세요.</p>' +
@@ -5301,43 +5295,6 @@ window.vividPushState = function(st, url){
     return winterP;
   }
   function isWinterItem(p){ return !!(winterSet && p && winterSet[String(p.i)]); }
-  /* ---------------- 2026-12-11 개선 #4: 🎁 12/25 홀리데이 10% 할인 모아보기 (가방 · 신발) ----------------
-     1번 비비드와 같은 기간(한국 시간 2026-12-25 23:59:59)까지만 칩을 보여 주고, 12/26 부터는
-     자동으로 숨긴다. 누르면 가방·신발 상품만 모아 최신순으로 보여 주고, N 은 그때 실제
-     가방+신발 개수를 센 값이다(색인을 받기 전에는 meta.json 의 그룹 개수). */
-  var HOLIDAY_END = new Date('2026-12-25T23:59:59+09:00').getTime();
-  var HOLIDAY_LABEL = '🎁 12/25 홀리데이 10% 할인';
-  var holidaySet = null, holidayCount = 0, holidayP = null, holidayBrands = null;
-  function holidayOpen(){ return Date.now() <= HOLIDAY_END; }
-  function holidayMetaCount(){
-    /* 2026-12-22 성능 ①: meta.json 에 미리 계산해 둔 홀리데이(가방·신발) 건수 */
-    if(META && META.season && META.season.holiday && META.season.holiday.count != null) return META.season.holiday.count;
-    var b = groupOf('가방'), s = groupOf('신발');
-    return ((b && b.count) || 0) + ((s && s.count) || 0);
-  }
-  function holidayShownCount(){ return holidayCount || holidayMetaCount(); }
-  /* 가방·신발 상품 id 목록을 한 번만 만든다(검색 색인을 이미 받았으면 다시 받지 않는다) */
-  function holidayBuild(){
-    if(holidayP) return holidayP;
-    holidayP = loadSearchIndex().then(function(arr){
-      var set = {}, n = 0, brands = {};   /* 2026-12-21 개선 ①: 브랜드별 홀리데이 건수 */
-      for(var i=0;i<arr.length;i++){
-        var e = arr[i], c = CATS[e.x];
-        if(!c || (c.group !== 'bag' && c.group !== 'shoes')) continue;
-        var code = String(e.d || '').trim();
-        if(code && DEL[code]) continue;
-        var id = String(e.i || '');
-        if(id && !set[id]){ set[id] = 1; n++; var eb = String(e.b || '').trim(); if(eb) brands[eb] = (brands[eb] || 0) + 1; }
-      }
-      holidaySet = set; holidayCount = n; holidayBrands = brands;
-      return set;
-    }).catch(function(){
-      holidayP = null;
-      return {};
-    });
-    return holidayP;
-  }
-  function isHolidayItem(p){ return !!(holidaySet && p && holidaySet[String(p.i)]); }
   /* ---------------- 2026-12-14 개선 #3: ● 이번 주 신상 퀵 필터 ----------------
      최근 7일 안에 올라온 상품만 모아 본다. 건수는 하드코딩하지 않고 피드(data/n/all-*.json)의
      time_stamp(t)를 그때그때 세어 칩에 적는다. 피드는 최신순이라 최근 7일에 드는 조각까지만
@@ -5411,23 +5368,19 @@ window.vividPushState = function(st, url){
     return pr;
   }
   function isWeekItem(p){ return !!(weekSet && p && weekSet[String(p.i)]); }
-  /* 겨울·홀리데이번 주는 같은 목록 필터 틀을 함께 쓴다(셋 중 하나만 켜진다) */
-  function seasonOn(){ return !!(state.winter || state.holiday || state.week); }
-  function seasonItemSet(){ return state.week ? weekSet : (state.holiday ? holidaySet : winterSet); }
-  function seasonHit(p){ return state.week ? isWeekItem(p) : (state.holiday ? isHolidayItem(p) : isWinterItem(p)); }
+  /* 겨울·이번 주는 같은 목록 필터 틀을 함께 쓴다(둘 중 하나만 켜진다) */
+  function seasonOn(){ return !!(state.winter || state.week); }
+  function seasonItemSet(){ return state.week ? weekSet : winterSet; }
+  function seasonHit(p){ return state.week ? isWeekItem(p) : isWinterItem(p); }
   /* 칩 줄: 목록 계열 화면에서만 보이고, 켜져 있으면 칩이 검게 칠해진다(다시 누르면 해제) */
   function renderSeason(){
-    var bar = el('seasonBar'), chip = el('winterChip'), hchip = el('holidayChip');
+    var bar = el('seasonBar'), chip = el('winterChip');
     if(!bar || !chip) return;
     if(state.mode === 'search' || state.mode === 'wish' || state.mode === 'shared' || state.mode === 'chk'){
       bar.classList.add('hide');
       return;
     }
     bar.classList.remove('hide');
-    /* 12/26 부터는 홀리데이 칩을 그리지 않는다 */
-    if(hchip){
-      if(holidayOpen()) hchip.classList.remove('hide'); else hchip.classList.add('hide');
-    }
     if(state.winter) chip.classList.add('active'); else chip.classList.remove('active');
     chip.setAttribute('aria-pressed', state.winter ? 'true' : 'false');
     /* 2026-12-14 개선 #3: ● 이번 주 신상 칩 상태·건수 */
@@ -5453,8 +5406,8 @@ window.vividPushState = function(st, url){
     }
     var whint = el('weekHint');
     if(whint){ if(state.week) whint.classList.remove('hide'); else whint.classList.add('hide'); }
-    /* 모바일 칸 나누기: 홀리데이 칩이 빠지면(12/26부터) 남은 두 칩이 한 줄씩 다 쓰게 한다 */
-    bar.classList.toggle('two', !holidayOpen());
+    /* 모바일 칸 나누기: 남은 두 칩이 한 줄씩 다 쓰게 한다 */
+    bar.classList.toggle('two', true);
     var n = el('winterN');
     /* 2026-12-22 성능 ①: 겨울 모아보기 건수도 meta.json 미리 계산 값으로 바로 보여 준다 */
     var wnBase = winterCount || ((META && META.season && META.season.winter && META.season.winter.count) || 0);
@@ -5462,15 +5415,6 @@ window.vividPushState = function(st, url){
     if(n) n.textContent = wnw ? wnw.toLocaleString('en-US') : '';
     var hint = el('winterHint');
     if(hint){ if(state.winter) hint.classList.remove('hide'); else hint.classList.add('hide'); }
-    if(hchip){
-      if(state.holiday) hchip.classList.add('active'); else hchip.classList.remove('active');
-      hchip.setAttribute('aria-pressed', state.holiday ? 'true' : 'false');
-      var hn = el('holidayN');
-      var wnh = (state.holiday && state.weekBrand) ? ((holidayBrands && holidayBrands[state.weekBrand]) || 0) : holidayShownCount();
-      if(hn) hn.textContent = wnh.toLocaleString('en-US');
-    }
-    var hhint = el('holidayHint');
-    if(hhint){ if(state.holiday) hhint.classList.remove('hide'); else hhint.classList.add('hide'); }
     /* 2026-12-15 개선 #3: '이번 주 신상'을 골랐을 때만 날짜 칩 줄을 보여 준다 */
     if(!state.week){ state.weekDay = 0; state.weekToday = false; }
     renderWeekDays();
@@ -5648,52 +5592,7 @@ window.vividPushState = function(st, url){
       reset(); updateLine(); loadNext(); loadMoreFill();
     });
   }
-  /* ---------------- 2026-12-11 개선 #4: 🎁 홀리데이 할인 칩 켜고 끄기 ----------------
-     켜면 대분류·브랜드·검색을 모두 풀고 전체 목록 위에서 가방·신발 상품만 모은다.
-     목록 읽기는 겨울 모아보기와 같은 틀(loadNextSeason)을 쓴다. */
-  function holidayHead(){
-    if(!META) return;
-    if(state.weekBrand){
-      el('catName').textContent = HOLIDAY_LABEL + ' · ' + state.weekBrand;
-      setCatCount((holidayBrands && holidayBrands[state.weekBrand]) || 0);
-      return;
-    }
-    el('catName').textContent = HOLIDAY_LABEL;
-    setCatCount(holidayShownCount() || 0);
-  }
-  function setHoliday(on){
-    if(!META || !holidayOpen()) return;
-    if(!on){
-      state.holiday = false; state.weekBrand = '';
-      selectGroup('전체');
-      return;
-    }
-    var keepBrand = curBrandFilter();   /* 2026-12-21 개선 ① */
-    state.winter = false; state.week = false;
-    state.holiday = true;
-    state.weekBrand = keepBrand;
-    state.mode = 'feed'; state.group = '전체'; state.cat = null; state.brand = null;
-    state.q = ''; state.sGroup = null; state.sBrand = null; state.queue = null; state.sSub = null;
-    clearSearchHash(); clearSearchInput();
-    if(isInput){ isInput.value = ''; isSync(); }
-    renderTabs(); renderCatMenu(); renderBrands(); renderSeason();
-    holidayHead();
-    pushCatHash('replace');
-    if(holidaySet){
-      reset(); updateLine(); loadNext(); loadMoreFill();
-      return;
-    }
-    reset();
-    grid.innerHTML = '<div class="empty"><div class="big">🎁</div><p>가방·신발 할인 상품을 모으고 있습니다…<br>잠시만 기다려 주세요.</p></div>';
-    sentinel.style.display = 'none';
-    updateLine();
-    holidayBuild().then(function(){
-      if(!state.holiday) return;
-      holidayHead(); renderSeason();
-      reset(); updateLine(); loadNext(); loadMoreFill();
-    });
-  }
-  /* 겨울·홀리데이 공통: 전체 피드(data/n/all-*.json)를 최신순으로 읽으며 고른 상품만 남긴다.
+  /* 겨울 공통: 전체 피드(data/n/all-*.json)를 최신순으로 읽으며 고른 상품만 남긴다.
      한 조각에 해당 상품이 적을 수 있어, 카드 60장이 찰 때까지 이어 읽는다. */
   function loadNextSeason(){
     if(!META || state.busy || state.done || !seasonItemSet()) return;
@@ -5721,7 +5620,7 @@ window.vividPushState = function(st, url){
           add = add.filter(function(p){ return dayKey(p.t || 0) === state.weekDay; });
         }
         /* 2026-12-16 개선 #2: 브랜드를 골라 들어왔으면 그 브랜드만 */
-        /* 2026-12-21 개선 ①: 이번 주 신상·겨울·홀리데이 칩을 눌러도 이미 고른 브랜드를 유지 */
+        /* 2026-12-21 개선 ①: 이번 주 신상·겨울 칩을 눌러도 이미 고른 브랜드를 유지 */
         if(state.weekBrand) add = add.filter(function(p){ return String(p.b || '') === state.weekBrand; });
         if(state.sort === 'old') add = add.slice().reverse();
         if(add.length) enqueueCards(add);
@@ -6256,8 +6155,6 @@ window.vividPushState = function(st, url){
       if(wk){ setWeek(!state.week); return; }
       var b = e.target.closest('#winterChip');
       if(b){ setWinter(!state.winter); return; }
-      var hb = e.target.closest('#holidayChip');
-      if(hb){ setHoliday(!state.holiday); return; }
     });
     initFadeStrip(seasonBarEl);
   }
@@ -6378,11 +6275,6 @@ window.vividPushState = function(st, url){
       } else {
         resultText.innerHTML = '<b>● ' + (state.weekBrand ? esc(state.weekBrand) + ' ' : '') + '이번 주 신상</b> · 최근 7일' + (state.weekDay ? ' · ' + weekDayLabel(state.weekDay) : '');
       }
-      countText.textContent = feedShownText();
-      return;
-    }
-    if(state.holiday && state.mode === 'feed'){
-      resultText.innerHTML = '<b>🎁 ' + (state.weekBrand ? esc(state.weekBrand) + ' ' : '') + '12/25 홀리데이 10% 할인</b> · 가방·신발';
       countText.textContent = feedShownText();
       return;
     }
@@ -7533,7 +7425,7 @@ window.vividPushState = function(st, url){
       }
     }
     /* 4) 상품이 든 청크를 알고 있으면 그 청크의 범위(브랜드·카테고리) 기준.
-       단 겨울·홀리데이 모아보기는 여러 품목이 섞인 목록이라, 그 상품의 브랜드·품목 전체를 기준으로 본다(아래 5). */
+       단 겨울 모아보기는 여러 품목이 섞인 목록이라, 그 상품의 브랜드·품목 전체를 기준으로 본다(아래 5). */
     if(posAny && !seasonOn()){
       var nv2 = seqNav(posAny.kind, posAny.key, posAny.k, posAny.idx, 'new');
       if(nv2) return nv2;
@@ -8171,8 +8063,6 @@ window.vividPushState = function(st, url){
         '<p class="d-sub">'+esc(p.c)+(p.z?' · '+esc(fmtSize(p.z)):'')+'</p>'+
         /* 2026-12-21 개선 ③: 가방 상세 제목 아래 같은 모델 링크 */
         bagModelLinkHTML(p)+
-        /* 2026-12-12 개선 #3: 가방·신발 상세에는 상품명 아래에 12/25 10% 할인 띠를 한 줄 넣는다 */
-        dealHTML(p)+
         /* 2026-12-10 개선 #2: 사진 장수 + [대표 사진 저장] — 길게 누르지 않고 한 번에 대표(첫) 사진 저장 */
         '<div class="d-photo-row">'+
           '<button type="button" class="d-savebtn" id="dSaveCover" aria-label="대표 1장 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 4v11"/><path d="M8 11.5l4 4 4-4"/><path d="M5 19h14"/></svg>대표 1장 저장</button>'+
@@ -8195,14 +8085,6 @@ window.vividPushState = function(st, url){
         vsSizeHTML(p)+
         guideHTML(p)+
       '</div>'+
-      /* 2026-12-16 개선 #4·#5: 카톡 문의 줄에 '친구 추가 1만원 할인'을 넣고, 오픈톡으로 넘어가면
-         복사한 문의 문구가 사라지므로 상세 화면 안에 문의 문구 카드와 [문의 문구 복사]를 둔다. */
-      /* 2026-12-18 개선 #3: 안내 박스를 눌러도 아무 반응이 없어 할인·문의로 이어지지 않았다.
-         누를 수 있는 버튼으로 바꾸고, 아래 bindDetail 에서 [카톡 문의]와 같은 동작을 건다. */
-      '<button type="button" class="d-note" id="dNote" aria-label="카톡 친구 추가하고 1만원 할인 받기 — 카톡 문의">'+
-        '<span class="dn-t"><b>카톡 친구 추가하면 1만원 할인</b> · 사진 함께 문의해 주세요</span>'+
-        '<span class="dn-a">카톡 문의<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5l7 7-7 7"/></svg></span>'+
-      '</button>'+
       '<div class="d-ask" id="dAsk">'+
         '<span class="d-ask-lb">전달할 상품 문의 문구</span>'+
         '<p class="d-ask-t" id="dAskText">'+esc(askMessage(p))+'</p>'+
@@ -8240,29 +8122,11 @@ window.vividPushState = function(st, url){
     '</div>';
   }
 
-  /* 2026-12-12 개선 #3: 12/25 홀리데이 10% 할인 — 상세 화면에도 보이게 한다.
-     전에는 홈 팝업과 목록 칩 두 곳에만 있어, 링크로 상세에 바로 들어온 손님은 할인을 몰랐다.
-     가방·신발 상품에만 보이고 12/25 23:59:59(한국 시간)가 지나면 기존 팝업·칩과 같이 자동으로 사라진다. */
-  function dealOn(p){
-    if(!p || Date.now() > HOLIDAY_END) return false;
-    var s = String(p.s || ''), g = String(p.g || '');
-    return s === 'bag' || s === 'shoes' || g === '가방' || g === '신발';
-  }
-  function dealHTML(p){
-    if(!dealOn(p)) return '';
-    return '<div class="d-deal">'+
-      '<span class="dd-badge">10%</span>'+
-      '<span class="dd-t">12/25까지 가방·신발 10% 할인</span>'+
-      '<span class="dd-d">문의하실 때 상품번호와 함께 말씀해 주세요 · 12/25 23:59까지</span>'+
-    '</div>';
-  }
   /* 상세 하단 바(#dCta)는 .detail 밖에 있으므로 상품을 열 때마다 내용을 새로 그려
      버튼 리스너가 중복으로 붙지 않게 한다. */
   function ctaHTML(p){
-    var deal = dealOn(p);
-    return '<div class="hint'+(deal?' deal':'')+'">'+
-      (deal ? '<b>🎁 12/25까지 10% 할인</b>사진 저장·공유 후 카톡으로'
-            : '<b>상품사진 + 카톡 문의</b>사진 저장·공유 후 카톡으로 보내주세요')+'</div>'+
+    return '<div class="hint">'+
+      '<b>상품사진 + 카톡 문의</b>사진 저장·공유 후 카톡으로 보내주세요</div>'+
       '<button class="btn-save" id="ctaSave" aria-label="사진 전체 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v11"/><path d="M8 11.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>사진 전체 저장</span></button>'+
       '<button class="btn-kakao" id="askBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.9 3 2.8 6.2 2.8 10.2c0 2.5 1.6 4.7 4.1 6.2l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.4.1.9.1 1.3.1 5.1 0 9.2-3.2 9.2-7.5S17.1 3 12 3z"/></svg>카톡 문의</button>';
   }
@@ -8474,8 +8338,6 @@ window.vividPushState = function(st, url){
        지은님이 카톡으로 받으면 번호로 검색할 필요 없이 링크만 누르면 그 상품 페이지가 열린다. */
     /* 2026-12-10 개선 #1: 카톡 문의를 누르면 '상품번호·상품명'이 들어간 문의 문구가 함께 복사된다.
        (지은님 2026-12-01 "상품번호 말고 링크로 이어지게" — 링크도 둘째 줄로 함께 담는다.) */
-    /* 2026-12-18 개선 #3: [카톡 문의]와 '1만원 할인' 안내 박스가 같은 동작을 쓰도록 하나로 묶는다
-       (문의 문구 복사 → 카톡 페이지 열기) */
     function kakaoAskProduct(){
       var text = askMessage(p);
       copyText(text, function(ok){
@@ -10521,7 +10383,7 @@ window.vividPushState = function(st, url){
     return out;
   }
   /* z(사이즈)와 title(원문 설명)이 «17 × 9.5 cm» 처럼 치수만 적힌 설명일 때 숫자가 다르면 true.
-     긴 설명 속 숫자(상품번호·할인율 등)는 오탐이 많아 비교하지 않는다. */
+     긴 설명 속 숫자(상품번호 등)는 오탐이 많아 비교하지 않는다. */
   function chkSizeMismatch(z, title){
     function compact(x){ return String(x == null ? '' : x).replace(/,/g, '.').replace(/\s+/g, '').toLowerCase(); }
     var cz = compact(z), ct = compact(title);
