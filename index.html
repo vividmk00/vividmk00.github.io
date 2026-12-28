@@ -1508,6 +1508,168 @@ body.wish-view .card .rank-badge{left:6px;top:46px}
 /* ③ 찜 목록 — 선택 사진 저장 버튼은 공유받은 찜 화면에서는 숨긴다 */
 body.shared-view #wishSavePhotos{display:none !important}
 </style>
+
+<style id="redesign1228">
+/* =====================================================================
+   VELVET ARCHIVE (벨벳 아카이브) — 2026-12-28 전면개편
+   테마: 「DARK GREEN MAGAZINE」 딥 그린 부티크 / 매거진형
+   · 풀폭 어두운 딥 그린 매거진 히어로(골드 이중 프레임)
+   · 좌측 세리프 워드마크 헤더
+   · 가로 스크롤 신상 스트립 (TODAY UPDATE)
+   · 얇은 골드 프레임 카드 · 세리프 타이틀
+   · 클래식 에디토리얼 무드 · 딥 그린 하단 네비
+   기존 CSS 뒤에 덧붙여 겹쳐 쓰기만 한다(마크업·JS·데이터 변경 없음).
+   ===================================================================== */
+:root{
+  --bg:#F3EEE3; --paper:#FBF8F0; --ink:#11271F; --ink-soft:#35483E; --muted:#808777;
+  --line:#DCD2BC; --line-soft:#EAE3D2; --accent:#0B3B2D; --accent-soft:#E8EDE4;
+  --kakao:#12271F; --kakao-bg:#C2A265;
+  --gold:#C2A265; --gold-soft:rgba(194,162,101,.42);
+  --radius:0px; --shadow:none;
+  --ff-display:"Playfair Display",Georgia,"Times New Roman",serif;
+}
+body{background:#F3EEE3;color:#11271F}
+
+/* ---------------- 상단 공지 띠 · 헤더 (좌측 세리프 워드마크) ---------------- */
+.topnote{background:#082C22;color:#EDE3CB}
+.topnote .tn-dot{background:var(--gold)}
+.topnote .tn-a{background:var(--gold);color:#11271F}
+.hdr,.hdr.plain{background:#0B3B2D;border-bottom:1px solid rgba(194,162,101,.6);box-shadow:none;height:58px;padding:0 6px}
+.hdr .ic{color:#F1E7CF}
+.hdr .logo{margin:0 0 0 2px;padding-left:0;font-family:var(--ff-display);font-size:17px;letter-spacing:.2em;font-weight:500;color:#F3E8CE;text-transform:uppercase;white-space:nowrap}
+.hdr-right{margin-left:auto}
+.hdr .badge{background:var(--gold);color:#11271F}
+.catmenu{background:#F3EEE3;border-bottom:1px solid #0B3B2D;padding:10px 16px;gap:22px;justify-content:center}
+.catmenu a{color:#3D4E44;letter-spacing:.18em;font-size:10px}
+.catmenu a.on{color:#0B3B2D;border-bottom:1px solid var(--gold);font-weight:600}
+
+/* ---------------- 히어로 (딥 그린 매거진 커버) ---------------- */
+.hero.va-hero{background:linear-gradient(180deg,#0E4232 0%,#0A3226 100%);color:#F3E8CE}
+.hero.va-hero::before{inset:9px;border:1px solid rgba(194,162,101,.62);box-shadow:inset 0 0 0 4px #0C3A2C, inset 0 0 0 5px rgba(194,162,101,.28)}
+.hero.va-hero::after{color:rgba(194,162,101,.085)}
+.va-hero-in{padding:36px 24px 34px;text-align:center}
+.va-k{color:var(--gold);letter-spacing:.42em;font-size:8.5px;padding-left:.42em}
+.hero.va-hero h1{font-family:var(--ff-display);font-size:clamp(30px,8.4vw,44px);letter-spacing:.04em;font-weight:500;line-height:1.08;margin:14px 0 0}
+.va-han{margin:12px 0 0;color:rgba(243,232,206,.82);letter-spacing:.5em;font-size:10.5px;padding-left:.5em}
+.va-rule{width:38px;background:var(--gold);margin:16px auto 12px;opacity:.9}
+.va-desc{color:rgba(243,232,206,.78);font-size:11px;line-height:1.95;letter-spacing:.015em;margin:0 auto 20px}
+.hero.va-hero .hero-btns{justify-content:center;gap:8px}
+.hero.va-hero .hero-cta{background:transparent;border:1px solid rgba(243,232,206,.55);color:#F3E8CE;letter-spacing:.2em;padding:12px 22px}
+.hero.va-hero .hero-cta:hover{border-color:var(--gold);color:var(--gold)}
+.hero.va-hero .hero-kakao{background:var(--gold);color:#11271F;letter-spacing:.14em;padding:12px 22px}
+
+/* ---------------- 검색 (매거진 밑줄 스타일) ---------------- */
+.isearch{padding:14px 20px 2px}
+.is-form{border:0;border-bottom:1px solid #0B3B2D;background:transparent;height:46px;padding-left:0}
+.is-form .is-ic{color:#0B3B2D;width:32px;justify-content:flex-start}
+.is-form .is-ic svg{width:16px;height:16px}
+.is-form input{font-family:"Noto Serif KR",Georgia,serif;font-size:12.5px;font-weight:400}
+.is-form input::placeholder{color:#9AA091;font-family:"Noto Sans KR",sans-serif;font-size:11px;font-weight:300}
+.is-btn{background:transparent;color:#0B3B2D;font-family:var(--ff-display);font-size:10.5px;letter-spacing:.24em;padding:0 2px 0 10px}
+.is-btn:hover{background:transparent;color:var(--gold)}
+.is-keys{margin-top:8px}
+.is-keys .lbl{color:#A39A80;letter-spacing:.24em}
+.is-keys button{font-family:"Noto Serif KR",Georgia,serif;color:#4A5A50;font-size:11px}
+.is-keys button:hover{color:#0B3B2D;border-bottom-color:var(--gold)}
+
+/* ---------------- TODAY — 가로 스크롤 신상 스트립 ---------------- */
+.today{padding:14px 0 8px}
+.today-head{padding:0 20px 10px;border-bottom:1px solid rgba(11,59,45,.28)}
+.today-head .ttab{font-family:var(--ff-display);font-size:11px;letter-spacing:.22em;color:#8B9185}
+.today-head .ttab.on{color:#0B3B2D;border-bottom-color:var(--gold)}
+.today-head .ttab-sep{color:#B7AC92}
+.today-head .more{font-size:8.5px;letter-spacing:.14em;color:#8B9185}
+.today-brands{padding:10px 20px 2px;gap:6px}
+.today-brands .tb-lbl{font-family:var(--ff-display);color:var(--gold);letter-spacing:.2em}
+.today-brands .tchip{background:transparent;border:1px solid rgba(194,162,101,.5);color:#35483E;height:30px;padding:0 11px;font-size:10px;letter-spacing:.05em}
+.today-brands .tchip.on{background:#0B3B2D;border-color:#0B3B2D;color:#F3E8CE}
+.today-brands .tchip.on .n{color:#F3E8CE;opacity:.75}
+.today-brand-all{padding:8px 20px 0}
+.today-brand-all button{border:1px solid rgba(194,162,101,.65);color:#0B3B2D;background:transparent}
+.today-grid{display:flex;gap:14px;overflow-x:auto;padding:14px 20px 10px;scroll-snap-type:x mandatory;scroll-padding:0 20px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.today-grid::-webkit-scrollbar{display:none}
+.today-grid .card{flex:0 0 46%;max-width:190px;scroll-snap-align:start;border:0;background:transparent}
+.today-grid .card .thumb{outline:1px solid rgba(194,162,101,.85);outline-offset:3px;margin:3px}
+.today-more{padding:14px 20px 4px}
+.today-more a{color:#0B3B2D;border-bottom-color:var(--gold);letter-spacing:.24em}
+
+/* ---------------- 카드 — 얇은 골드 프레임 + 세리프 타이틀 ---------------- */
+.card{background:transparent;border:0;padding:0}
+.card .thumb{background:#E9E2D1;box-shadow:none;outline:1px solid rgba(194,162,101,.8);outline-offset:3px;margin:3px}
+.today-grid .card .thumb{margin:3px}
+.card .brand-badge{background:rgba(11,59,45,.92);color:#F3E8CE;letter-spacing:.2em}
+.card .thumb-count{background:rgba(11,59,45,.72);color:#F3E8CE}
+.card .heart{color:#7D8777}
+.card .heart::before{background:rgba(251,248,240,.92)}
+.card .heart.on{color:#A2574C}
+.card .new-badge{background:var(--gold);color:#11271F;letter-spacing:.16em}
+.card .rank-badge{background:#0B3B2D;color:#F3E8CE}
+.card .p-name{font-family:"Noto Serif KR",Georgia,serif;font-weight:400;font-size:11px;line-height:1.6;margin:9px 4px 4px;color:#11271F;letter-spacing:.005em}
+.card .p-meta{color:#9B927C;letter-spacing:.08em;margin:0 4px;font-size:8.5px}
+.card .p-meta .dot{background:#C8B995}
+.card .p-meta .ask,.card .p-meta .p-no{color:#9B927C}
+.card .cnav-b{background:rgba(11,59,45,.55)}
+.card .cnav-dots{background:rgba(11,59,45,.42)}
+
+/* ---------------- 카탈로그 ---------------- */
+.catalog{margin-top:22px}
+.cat-head{background:#F3EEE3;border-bottom:1px solid rgba(11,59,45,.3);padding:14px 0 0}
+.cat-title{padding:0 20px 12px}
+.cat-title h2{font-family:var(--ff-display);font-size:15px;letter-spacing:.28em;color:#0B3B2D}
+.cat-title .c{color:#9B927C;letter-spacing:.14em}
+.tab{font-family:"Noto Serif KR",Georgia,serif;color:#7D8777;font-size:11.5px;letter-spacing:.12em;border-bottom-color:transparent}
+.tab.active{color:#0B3B2D;border-bottom-color:var(--gold);font-weight:500}
+.chip{background:transparent;border:1px solid rgba(194,162,101,.55);color:#35483E;font-size:10px;letter-spacing:.04em}
+.chip .n{color:#A39A80}
+.chip.active{background:#0B3B2D;border-color:#0B3B2D;color:#F3E8CE}
+.chip.active .n{color:rgba(243,232,206,.72)}
+.season .chip.season-chip{background:transparent;border-color:rgba(194,162,101,.55);color:#35483E}
+.season .chip.season-chip.active{background:#0B3B2D;border-color:#0B3B2D;color:#F3E8CE}
+.season .chip.week-chip{background:transparent;border-color:rgba(194,162,101,.55);color:#35483E}
+.season .chip.week-chip .wk-dot{background:var(--gold)}
+.season .chip.week-chip.active{background:#0B3B2D;border-color:#0B3B2D;color:#F3E8CE}
+.weekdays .wchip{background:transparent;border:1px solid rgba(194,162,101,.55);color:#35483E}
+.weekdays .wchip.on{background:#0B3B2D;border-color:#0B3B2D;color:#F3E8CE}
+.daysep{border-top:1px solid rgba(11,59,45,.22);color:#353F38}
+.daysep .dd{color:#0B3B2D}
+.cat-hint{border-top:1px solid rgba(11,59,45,.18);color:#35483E}
+.cat-hint .ar{color:var(--gold)}
+.result-line{padding:14px 20px 0;color:#8B9185}
+.result-line b{color:#0B3B2D}
+.rl-copy{background:transparent;border-color:rgba(194,162,101,.55);color:#5B6B60}
+.sortb{color:#A39A80}
+.sortb.on{color:#0B3B2D;border-bottom-color:var(--gold)}
+.grid{gap:22px 14px;padding:18px 16px 28px}
+
+/* ---------------- 푸터 · 플로팅 ---------------- */
+.toTop{background:rgba(251,248,240,.96);border:1px solid rgba(194,162,101,.55);color:#0B3B2D}
+.qr-t{color:#0B3B2D}
+
+/* ---------------- 모바일 하단 네비 (딥 그린 + 골드) ---------------- */
+@media(max-width:768px){
+  .mbar{background:#0B3B2D;border-top:1px solid rgba(194,162,101,.45);padding:0 6px env(safe-area-inset-bottom)}
+  .mbar .mb{color:rgba(243,232,206,.62);font-family:"Noto Serif KR",Georgia,serif;letter-spacing:.06em;font-size:9.5px}
+  .mbar .mb.on{color:var(--gold)}
+  .mbar .mb-k{background:var(--gold);color:#11271F;font-family:"Noto Sans KR",sans-serif;font-weight:700}
+}
+
+/* =====================================================================
+   데스크톱(≥900px): 기존 레이아웃 유지 + 새 톤만 얹는다
+   ===================================================================== */
+@media(min-width:900px){
+  .hdr .logo{font-size:16px;letter-spacing:.24em}
+  .catmenu{justify-content:flex-start;padding:10px 40px;gap:30px}
+  .va-hero-in{padding:60px 40px 56px;text-align:left}
+  .hero.va-hero h1{font-size:clamp(46px,4.4vw,62px)}
+  .va-rule{margin:22px 0 18px}
+  .va-desc{margin-left:0;margin-right:0;margin-bottom:22px}
+  .hero.va-hero .hero-btns{justify-content:flex-start}
+  .today-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;overflow:visible;padding:16px 40px 6px;scroll-padding:0}
+  .today-grid .card{flex:none;max-width:none}
+  .cat-title{padding-left:40px;padding-right:40px}
+  .grid{gap:30px 18px;padding:24px 40px 40px}
+}
+</style>
 </head>
 <body>
 
