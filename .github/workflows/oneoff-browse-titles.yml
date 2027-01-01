@@ -1,0 +1,26 @@
+name: oneoff-browse-titles
+on:
+  push:
+    paths:
+      - '.github/workflows/oneoff-browse-titles.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply browse titles
+        env:
+          SITE: VELVET
+        run: |
+          echo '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' | base64 -d | python3 -c "import sys,zlib;exec(zlib.decompress(sys.stdin.buffer.read()))"
+          git config user.name "hayun8031-afk"
+          git config user.email "hayun8031-afk@users.noreply.github.com"
+          git add browse
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "딥퀄 스타일 /browse/ 제목·H1 정비 — 전 242쪽 고유 문구(VELVET ARCHIVE) · 정품급 0 · description 유지"
+          git push
+          git rm -q .github/workflows/oneoff-browse-titles.yml
+          git commit -m "임시 워크플로 제거 [skip ci]"
+          git push
