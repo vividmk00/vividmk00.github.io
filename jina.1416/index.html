@@ -82,11 +82,6 @@
   .kback svg{width:22px;height:22px;display:block;}
   .khead .kbrand{flex:1;text-align:center;padding-right:40px;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-size:15px;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;font-weight:500;}
   .kin{width:100%;max-width:400px;margin:0 auto;padding:16px calc(22px + env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) calc(22px + env(safe-area-inset-left,0px));}
-  .koffer{margin:0;padding:20px 16px 18px;border-radius:20px;background:#121212;color:#fff;text-align:center;box-shadow:0 8px 22px rgba(18,18,18,.16);}
-  .koffer-label{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.22em;text-indent:.22em;color:rgba(255,255,255,.55);}
-  .koffer-main{margin:8px 0 0;font-size:27px;line-height:1.3;font-weight:800;letter-spacing:-.045em;word-break:keep-all;}
-  .koffer-main em{font-style:normal;display:inline-block;margin:2px 0 2px 2px;padding:1px 9px 3px;border-radius:10px;background:#ffe14d;color:#121212;font-size:30px;font-weight:800;letter-spacing:-.025em;vertical-align:middle;}
-  .koffer-sub{margin:9px 0 0;font-size:12px;line-height:1.55;color:rgba(255,255,255,.66);word-break:keep-all;}
   .kidcard{margin:26px 0 0;border:1px solid #eaeaea;border-radius:18px;background:#f6f6f6;padding:20px 18px 18px;text-align:center;}
   .kidlabel{display:block;font-size:11px;letter-spacing:.18em;color:#8a8a8a;font-weight:600;}
   .kidvalue{display:block;margin-top:9px;font-size:33px;line-height:1.15;font-weight:700;letter-spacing:.11em;color:#121212;font-variant-numeric:tabular-nums;font-feature-settings:"zero" 1;-webkit-user-select:all;user-select:all;word-break:break-all;}
@@ -118,9 +113,6 @@
   .kfoot .kfserif{font-family:"Cormorant Garamond",Georgia,serif;letter-spacing:.3em;font-size:11px;}
   @media (max-height:680px){
     .kidvalue{font-size:32px;}
-    .koffer{padding:16px 14px 15px;}
-    .koffer-main{font-size:22px;}
-    .koffer-main em{font-size:24px;}
     .ksteps{margin-top:24px;padding-top:20px;}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none !important;}}
@@ -143,12 +135,6 @@
     <span class="kbrand">VIVID</span>
   </div>
   <div class="kin">
-    <section class="koffer" aria-label="카카오톡 친구 추가 할인 안내">
-      <span class="koffer-label">FRIEND EVENT</span>
-      <p class="koffer-main">🎁 친추 시 <em>1만원 할인</em></p>
-      <p class="koffer-sub">카카오톡 친구 추가하고 문의하면 1만원 할인해 드려요</p>
-    </section>
-
     <section class="kidcard" aria-label="카카오톡 아이디">
       <span class="kidlabel">KAKAO ID</span>
       <span class="kidvalue" id="kKakaoId"></span>
@@ -187,7 +173,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
-  var CFG_B64 = "eyJzaXRlIjoiaHR0cHM6Ly82dml2aWRtay11aS5naXRodWIuaW8vP3V0bV9zb3VyY2U9aWdfamluYTE0MTYiLCJrYWthbyI6InZpdmlkMDc4IiwiYXBwIjoia2FrYW90YWxrOi8vIiwiYXBwQW5kcm9pZCI6ImludGVudDovL2xhdW5jaCNJbnRlbnQ7c2NoZW1lPWtha2FvdGFsazthY3Rpb249YW5kcm9pZC5pbnRlbnQuYWN0aW9uLlZJRVc7Y2F0ZWdvcnk9YW5kcm9pZC5pbnRlbnQuY2F0ZWdvcnkuQlJPV1NBQkxFO3BhY2thZ2U9Y29tLmtha2FvLnRhbGs7ZW5kIiwiY2hhdCI6Imh0dHBzOi8vb3Blbi5rYWthby5jb20vbWUvdml2aWQxMiIsImNhcmRzIjp7InNpdGUiOnsiaWNvIjoi8J+MkCIsInRpdGxlIjoi7IKs7J207Yq466GcIOydtOuPmSIsInN1YiI6IlZJVklEIOyHvOujuCDsoITssrQg7IOB7ZKIIOuztOq4sCJ9LCJrYWthbyI6eyJpY28iOiLwn5KsIiwidGl0bGUiOiLsubTthqEgSUQ6IHZpdmlkMDc4Iiwic3ViIjoi7LaU6rCAIOyLnCAx66eMIO2VoOyduCDCtyDriIzrn6zshJwg67O17IKsIO2bhCDsubTthqEg7Je06riwIn0sImNoYXQiOnsiaWNvIjoi8J+SrCIsInRpdGxlIjoi7Jik7ZSI7LGE7YyFIOuwlOuhnOqwgOq4sCIsInN1YiI6Iuy5tOy5tOyYpO2GoSDsmKTtlIjssYTtjIXsnLzroZwg67CU66GcIOusuOydmO2VmOq4sCJ9fSwiY29waWVkIjoi4pyTIHZpdmlkMDc4IOuzteyCrCDsmYTro4whIOy5tO2GoeyXkOyEnCDsuZzqtawg7LaU6rCA7ZW0IOyjvOyEuOyalC4iLCJjb3B5RmFpbCI6IuuzteyCrOqwgCDslYgg65CY66m0IOy5tO2GoSBJRCB2aXZpZDA3OCDsnYQg6ri46rKMIOuIjOufrCDsp4HsoJEg67O17IKs7ZW0IOyjvOyEuOyalC4ifQ==";
+  var CFG_B64 = "eyJzaXRlIjoiaHR0cHM6Ly82dml2aWRtay11aS5naXRodWIuaW8vP3V0bV9zb3VyY2U9aWdfamluYTE0MTYiLCJrYWthbyI6InZpdmlkMDc4IiwiYXBwIjoia2FrYW90YWxrOi8vIiwiYXBwQW5kcm9pZCI6ImludGVudDovL2xhdW5jaCNJbnRlbnQ7c2NoZW1lPWtha2FvdGFsazthY3Rpb249YW5kcm9pZC5pbnRlbnQuYWN0aW9uLlZJRVc7Y2F0ZWdvcnk9YW5kcm9pZC5pbnRlbnQuY2F0ZWdvcnkuQlJPV1NBQkxFO3BhY2thZ2U9Y29tLmtha2FvLnRhbGs7ZW5kIiwiY2hhdCI6Imh0dHBzOi8vb3Blbi5rYWthby5jb20vbWUvdml2aWQxMiIsImNhcmRzIjp7InNpdGUiOnsiaWNvIjoi8J+MkCIsInRpdGxlIjoi7IKs7J207Yq466GcIOydtOuPmSIsInN1YiI6IlZJVklEIOyHvOujuCDsoITssrQg7IOB7ZKIIOuztOq4sCJ9LCJrYWthbyI6eyJpY28iOiLwn5KsIiwidGl0bGUiOiLsubTthqEgSUQ6IHZpdmlkMDc4Iiwic3ViIjoi64iM65+s7IScIOuzteyCrCDtm4Qg7Lm07YahIOyXtOq4sCJ9LCJjaGF0Ijp7ImljbyI6IvCfkqwiLCJ0aXRsZSI6IuyYpO2UiOyxhO2MhSDrsJTroZzqsIDquLAiLCJzdWIiOiLsubTsubTsmKTthqEg7Jik7ZSI7LGE7YyF7Jy866GcIOuwlOuhnCDrrLjsnZjtlZjquLAifX0sImNvcGllZCI6IuKckyB2aXZpZDA3OCDrs7Xsgqwg7JmE66OMISDsubTthqHsl5DshJwg7Lmc6rWsIOy2lOqwgO2VtCDso7zshLjsmpQuIiwiY29weUZhaWwiOiLrs7XsgqzqsIAg7JWIIOuQmOuptCDsubTthqEgSUQgdml2aWQwNzgg7J2EIOq4uOqyjCDriIzrn6wg7KeB7KCRIOuzteyCrO2VtCDso7zshLjsmpQuIn0=";
   function b64utf8(s){
     try{
       var bin = atob(s), bytes = new Uint8Array(bin.length);
