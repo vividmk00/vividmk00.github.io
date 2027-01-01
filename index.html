@@ -1987,7 +1987,7 @@ window.vividPushState = function(st, url){
 <p>VELVET ARCHIVE 벨벳 아카이브는 하우스의 물건을 사진과 기록으로 남겨 두는 셀렉티드 럭셔리 쇼룸입니다. 가방·의류·신발·지갑·시계·주얼리·모자·벨트까지 8개 대분류로 정리했습니다.</p>
 <p>한 장의 기록을 싣기까지의 기준은 하나입니다. 미러급 수입 퀄리티·레플리카·하이엔드 레플리카·이미테이션·하이엔드·최고퀄·고퀄·1대1·SA급·홍콩명품·해외직배송·레플·이미·짝퉁·1티어·커스텀급 라인을 해외최상급 소재와 최상위 마감까지 확인합니다. 이 기준을 통과한 상품만 실물 사진과 상품번호, 실측 사이즈와 함께 기록합니다.</p>
 <p>검색은 브랜드 이름과 품목을 띄어 쓴 샤넬 볼링백과 붙여 쓴 샤넬볼링백을 모두 받습니다. 기록을 읽는 순서는 대분류에서 브랜드로, 브랜드에서 인기 모델로 이어지며, 상품명을 누르면 전체 사진과 상세 기록으로 넘어갑니다.</p>
-<nav class="sg-links" aria-label="함께 보기"><b>함께 보기</b> · <a href="/browse/">전체 상품 목록</a> · <a href="/browse/m/">인기 모델 모음</a> · <a href="/browse/g/bag/">가방</a> · <a href="/browse/g/clothes/">의류</a> · <a href="/browse/g/shoes/">신발</a> · <a href="/browse/g/wallet/">지갑·파우치</a> · <a href="/browse/g/watch/">시계</a> · <a href="/browse/g/jewelry/">목걸이·반지·팔찌·브로치·귀걸이</a> · <a href="/browse/g/hat/">모자·머플러·장갑</a> · <a href="/browse/g/belt/">벨트·선글라스·키링</a> · <a href="/browse/b/chanel/">샤넬</a> · <a href="/browse/b/hermes/">에르메스</a> · <a href="/browse/b/lv/">루이비통</a> · <a href="/browse/m/chanel-classic/">샤넬 클래식 플랩백</a> · <a href="/browse/m/hermes-kelly/">에르메스 켈리</a> · <a href="/browse/m/lv-capucines/">루이비통 카푸신</a></nav>
+<nav class="sg-links" aria-label="함께 보기"><b>함께 보기</b> · <a href="/browse/">전체 상품 목록</a> · <a href="/browse/m/">인기 모델 모음</a> · <a href="/browse/g/bag/">가방</a> · <a href="/browse/g/clothes/">의류</a> · <a href="/browse/g/shoes/">신발</a> · <a href="/browse/g/wallet/">지갑·파우치</a> · <a href="/browse/g/watch/">시계</a> · <a href="/browse/g/jewelry/">주얼리</a> · <a href="/browse/g/hat/">모자·머플러·장갑</a> · <a href="/browse/g/belt/">벨트·안경·선글라스·키링</a> · <a href="/browse/b/chanel/">샤넬</a> · <a href="/browse/b/hermes/">에르메스</a> · <a href="/browse/b/lv/">루이비통</a> · <a href="/browse/m/chanel-classic/">샤넬 클래식 플랩백</a> · <a href="/browse/m/hermes-kelly/">에르메스 켈리</a> · <a href="/browse/m/lv-capucines/">루이비통 카푸신</a></nav>
 </div>
 </section>
 
@@ -5290,7 +5290,7 @@ window.vividPushState = function(st, url){
   var TOP_GROUPS = ['전체', '가방', '의류', '신발', '악세사리'];
   var ACC_TAB = '악세사리';                 /* 5번째 상단 탭 이름 (2026-12-06 개선 #2) */
   var ACC_TAB_LEGACY = '악세사리 외';        /* 12/06 오전 개편 때 쓰던 이름 — 옛 링크·해시도 받아 준다 */
-  var ACC_SUBS = ['지갑·파우치', '목걸이·반지·팔찌·브로치·귀걸이', '모자·머플러·장갑', '시계', '벨트·선글라스·키링'];
+  var ACC_SUBS = ['지갑·파우치', '주얼리', '모자·머플러·장갑', '시계', '벨트·안경·선글라스·키링'];
   /* 가방 탭 세부 품목(2026-12-07 개선 #2) — 2026-12-22 개선 ②로 가방·악세사리(지갑·모자·패션잡화 등) 탭의
      세부 품목 칩 줄은 모두 없앴다. 세부 분류 칩은 의류(전체·상의·하의)와 신발(전체·운동화)에만 둔다.
      검색 색인(data/s-clothes.json · data/s-shoes.json) 11번째 칸 r[10] = '상의'|'하의' / '운동화'. */
@@ -5311,8 +5311,8 @@ window.vividPushState = function(st, url){
   }
   /* 폰 폭(384px)에서도 5개가 한눈에 보이도록 세부 품목 버튼에만 쓰는 줄인 이름.
      누를 때 넘기는 값은 위의 실제 품목 이름 그대로라 META.groups 조회는 달라지지 않는다. */
-  var ACC_SUB_SHORT = {'지갑·파우치':'지갑·파우치', '목걸이·반지·팔찌·브로치·귀걸이':'주얼리',
-                       '모자·머플러·장갑':'모자·머플러', '시계':'시계', '벨트·선글라스·키링':'벨트·선글라스'};
+  var ACC_SUB_SHORT = {'지갑·파우치':'지갑·파우치', '주얼리':'주얼리',
+                       '모자·머플러·장갑':'모자·머플러', '시계':'시계', '벨트·안경·선글라스·키링':'벨트·안경·선글라스'};
   function accSubShort(label){ return ACC_SUB_SHORT[label] || label; }
   function isAccGroup(label){ return label === ACC_TAB || label === ACC_TAB_LEGACY || ACC_SUBS.indexOf(label) >= 0; }
   function accSubKeys(){
@@ -8659,7 +8659,7 @@ window.vividPushState = function(st, url){
   }
   /* 2026-12-19 개선 #1: 상세 하단 '다른 품목' 카드에 보이는 품목 이름만 짧게 줄인다.
      (상단 메뉴·목록·검색 필터의 분류 이름은 그대로 두고, 카드를 누를 때 이동하는 그룹 이름도 원래 이름을 쓴다) */
-  var XCAT_LABEL_SHORT = {'목걸이·반지·팔찌·브로치·귀걸이':'주얼리', '모자·머플러·장갑':'모자·머플러', '벨트·선글라스·키링':'패션잡화'};
+  var XCAT_LABEL_SHORT = {'주얼리':'주얼리', '모자·머플러·장갑':'모자·머플러', '벨트·안경·선글라스·키링':'패션잡화'};
   function xcatLabelOf(label){ return XCAT_LABEL_SHORT[label] || label; }
   function otherCatsOf(p){
     if(!META || !p || !p.b) return [];
