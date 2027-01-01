@@ -724,6 +724,42 @@ footer .copy{margin-top:34px;padding-top:18px;border-top:1px solid var(--line-so
 @media(max-width:340px){.topnote{padding:0 8px;gap:6px;font-size:9.5px;letter-spacing:0}
   .topnote .tn-a{height:19px;padding:0 7px 0 5px;gap:3px;font-size:9px}
   .topnote .tn-a svg{width:10px;height:10px}}
+/* 2027-01-01 지은님 지시: '1월 9일까지 의류 10% 세일' 첫 화면 팝업 — 한국시간 2027-01-09 23:59:59 이후 자동 미노출 */
+
+.slp{position:fixed;inset:0;z-index:960;display:none;align-items:center;justify-content:center;padding:20px}
+.slp.on{display:flex;animation:slpFade .24s ease-out}
+.slp-dim{position:absolute;inset:0;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.slp-card{position:relative;width:min(340px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;outline:none;
+  padding:30px 22px 18px;text-align:center;animation:slpCard .32s cubic-bezier(.22,.61,.36,1)}
+.slp-card:before,.slp-card:after{content:"";position:absolute;left:18px;right:18px;height:1px;pointer-events:none}
+.slp-k{margin:0;text-transform:uppercase;font-weight:700}
+.slp-h{margin:12px 0 0;font-weight:400;word-break:keep-all;letter-spacing:.01em}
+.slp-h b{display:block;margin-top:2px}
+.slp-d{margin:10px 0 0;font-weight:500}
+.slp-btns{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.slp-btns button{font-family:inherit;cursor:pointer;width:100%}
+.slp-close{min-height:44px;padding:12px 14px}
+.slp-close:active{background:#F2D0C1}
+.slp-today{min-height:40px;padding:10px 12px;background:transparent}
+@keyframes slpFade{from{opacity:0}to{opacity:1}}
+@keyframes slpCard{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:340px){.slp{padding:14px}.slp-card{padding:26px 16px 16px}}
+@media(prefers-reduced-motion:reduce){.slp.on,.slp-card{animation:none}}
+body.slp-open{overflow:hidden}
+
+.slp-dim{background:rgba(3,14,10,.76)}
+.slp-card{background:linear-gradient(168deg,#10483A 0%,#082C22 100%);border:1px solid rgba(194,162,101,.72);box-shadow:0 28px 70px rgba(0,0,0,.64)}
+.slp-card:before{top:10px;background:linear-gradient(90deg,transparent,rgba(194,162,101,.88),transparent)}
+.slp-card:after{bottom:10px;background:linear-gradient(90deg,transparent,rgba(194,162,101,.42),transparent)}
+.slp-k{font-family:"Noto Serif KR",Georgia,serif;font-size:8.5px;letter-spacing:.4em;text-indent:.4em;color:#C2A265;font-weight:600}
+.slp-h{font-family:"Playfair Display","Noto Serif KR",Georgia,serif;font-size:17px;line-height:1.8;color:#F3E8CE}
+.slp-h b{font-family:"Playfair Display","Noto Serif KR",Georgia,serif;font-size:25px;letter-spacing:.01em;color:#E9CD93;font-weight:500;line-height:1.4}
+.slp-d{font-family:"Cormorant Garamond",Georgia,serif;font-size:13px;letter-spacing:.18em;color:#B9A785}
+.slp-close{background:#C2A265;color:#11271F;border:1px solid rgba(233,205,147,.75);font-family:"Noto Serif KR",Georgia,serif;font-size:12px;font-weight:700;letter-spacing:.14em;text-indent:.14em}
+.slp-close:active{background:#D9BC82}
+.slp-today{color:#D8CBAE;border:1px solid rgba(194,162,101,.45);font-size:11px;font-weight:400;letter-spacing:.03em}
+.slp-today:active{background:rgba(194,162,101,.14)}
+@media(max-width:340px){.slp{padding:14px}.slp-card{padding:26px 16px 16px}.slp-h{font-size:15.5px}.slp-h b{font-size:22px}}
 /* 2026-12-14 개선 #2: 첫 화면 위쪽 여백을 줄여 상품이 바로 걸리게 — 대분류 띠 높이도 압축(50→40px) */
 .catmenu{display:flex;gap:20px;justify-content:center;align-items:center;padding:8px 16px;background:var(--paper);
   border-bottom:1px solid var(--line-soft);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -1738,6 +1774,53 @@ window.vividPushState = function(st, url){
     if(ab) history.replaceState(st, '', url); else history.pushState(st, '', url);
   }catch(e){}
 };
+</script>
+
+<!-- 2027-01-01 지은님 지시: '1월 9일까지 의류 10% 세일' 첫 화면 팝업 (닫기 · 오늘 하루 보지 않기 · 한국시간 1/9 23:59:59 자동 종료) -->
+<div class="slp" id="salePop" role="dialog" aria-modal="true" aria-labelledby="salePopH" aria-describedby="salePopD">
+  <div class="slp-dim" id="salePopDim"></div>
+  <div class="slp-card" id="salePopCard" tabindex="-1">
+    <p class="slp-k">VELVET ARCHIVE · SALE</p>
+    <h2 class="slp-h" id="salePopH">1월 9일까지 <b>의류 10% 세일</b></h2>
+    <p class="slp-d" id="salePopD">~ 2027.01.09</p>
+    <div class="slp-btns">
+      <button type="button" class="slp-close" id="salePopClose">닫기</button>
+      <button type="button" class="slp-today" id="salePopToday">오늘 하루 보지 않기</button>
+    </div>
+  </div>
+</div>
+<script>
+/* 2027-01-01 지은님 지시: '1월 9일까지 의류 10% 세일' 첫 화면 팝업
+   - 한국 시간 2027-01-09 23:59:59 이후 자동 미노출
+   - [닫기] 이번 화면에서만 닫음 · [오늘 하루 보지 않기] 한국 날짜로 localStorage 저장(같은 날 재방문 미노출)
+   - 관리자(?admin=1) 화면에서는 띄우지 않음 */
+(function(){
+  "use strict";
+  var SALE_END = new Date('2027-01-09T23:59:59+09:00').getTime();
+  var KEY = 'sale_jan9_hide';
+  function kstDay(){ var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
+  function boot(){
+    try {
+      if (Date.now() > SALE_END) return;
+      if (/[?&]admin=1(&|$)/.test(location.search)) return;
+      var el = document.getElementById('salePop'); if (!el) return;
+      try { if (localStorage.getItem(KEY) === kstDay()) return; } catch(e) {}
+      var body = document.body;
+      function hide(){ el.classList.remove('on'); body.classList.remove('slp-open'); }
+      function show(){ el.classList.add('on'); body.classList.add('slp-open');
+        var c = document.getElementById('salePopCard');
+        if (c && c.focus) { try { c.focus({preventScroll:true}); } catch(e) {} } }
+      document.getElementById('salePopClose').addEventListener('click', hide);
+      document.getElementById('salePopToday').addEventListener('click', function(){
+        try { localStorage.setItem(KEY, kstDay()); } catch(e) {} hide(); });
+      document.getElementById('salePopDim').addEventListener('click', hide);
+      document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && el.classList.contains('on')) hide(); });
+      setTimeout(show, 420);
+    } catch(e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
 </script>
 
 <div class="topbar" id="topbar">
