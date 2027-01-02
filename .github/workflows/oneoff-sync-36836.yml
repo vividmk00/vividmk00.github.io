@@ -1,0 +1,29 @@
+name: oneoff-sync-36836
+on:
+  push:
+    paths:
+      - '.github/workflows/oneoff-sync-36836.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 6
+      - run: |
+          set -euo pipefail
+          git log --format=%H -6 | grep -qx ef5b276097bf40d613afa003f68ad1adf0ea9a99 || { git log --oneline -6; exit 1; }
+          python3 apply_s3.py
+          git config user.name hayun8031-afk
+          git config user.email hayun8031-afk@users.noreply.github.com
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; exit 1; fi
+          git commit -q -m '3번 VELVET ARCHIVE — 1번 비비드 b15b8046 동기화(36,836): 삭제 2건(1030_8·1043_1)·ambiguous 3,599·total 36,838→36,836·의류 5,691→5,689·build_light/nx 재생성·건수 토큰·/p/ 2쪽·관련 목록·사이트맵 2 URL 정리'
+          git push -q origin HEAD:main
+          echo "content commit: $(git rev-parse HEAD)"
+          git rm -q .github/workflows/oneoff-sync-36836.yml apply_s3.py
+          git commit -q -m "임시 워크플로·스크립트 제거 [skip ci]"
+          git push -q origin HEAD:main
+          echo "cleanup commit: $(git rev-parse HEAD)"
