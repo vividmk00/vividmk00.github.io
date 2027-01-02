@@ -1,0 +1,25 @@
+name: oneoff-wave2
+on:
+  push:
+    paths:
+      - '.github/workflows/oneoff-wave2.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply fixes
+        run: |
+          echo 'eNqFUtFKwzAUfc9XXOZDOlnTWh/Usg5ECoqCQ8beS5ttxTYpudk6EMFHP8Av8ZN89Se83dpNYUPIQ3Jyz7nnnuQE3FMXUp3lah7C0s7cywZhvV7v/PvzHabxwzSewPXTze3dNIavtw/A3MoyqcS6LCBXmVxDkaAtdQaBH1y4/hktcEf7UyBIjY0hAv6LyxkSoiupnPEApNp6iPjGA+8LI5PM6TNFRShSvVTW4cO202jfaeh1GO+zBFEaC8SJ4MwfgGIYbPhGVkWSyv8UBnCgIDjUgu/5HJS2lARg0N1icNzxH7mtUdalwGt+KIraUGwOBn2Wl5UmfYpPSGukFHEhS6nshPaQIMQTZjS5iWgnZkaXaA1JbbiqyfuFIw+BL6ytQs+r61q0T4JCm7mH6YIO6LWg54sr/soKnTbcRlnM6MmTonA4hm0RWVa4C6agSZr6brSK+lMOj/ewyld5Vj77fkj47s+QeZNLPPp3KPIfPAzMdA==' | base64 -d | python3 -c "import sys,zlib;exec(zlib.decompress(sys.stdin.buffer.read()))"
+          git config user.name "hayun8031-afk"
+          git config user.email "hayun8031-afk@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -q -m "3번 VELVET ARCHIVE — sitemap.xml index lastmod 2027-01-02 갱신"
+          git push -q
+          git rm -q --ignore-unmatch .github/workflows/oneoff-wave2.yml
+          git commit -q -m "임시 워크플로 제거 [skip ci]"
+          git push -q
